@@ -1,5 +1,7 @@
 out
 dist
+renderer
+release
 node_modules
 .vscode-test/
 *.vsix

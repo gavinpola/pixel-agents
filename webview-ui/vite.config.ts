@@ -4,8 +4,11 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [react()],
   build: {
-    outDir: '../dist/webview',
+    outDir: '../renderer',
     emptyOutDir: true,
   },
   base: './',
+  server: {
+    port: 5173,
+  },
 });
