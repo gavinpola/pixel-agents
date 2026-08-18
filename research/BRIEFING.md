@@ -17,6 +17,8 @@
 | **Pre-seed deck** (14 slides) | `deck/index.html` |
 | **Product mockup** (5 views + Cook Mode + register toggle) | `app/index.html` |
 | **Landing page** (chefmode.com) | `site/index.html` |
+| **The Dara memo** (the actual next step — your note to her) | `research/DARA-MEMO.md` |
+| **Season One curriculum strawman** (proves "one standard, every kitchen") | `research/SEASON-ONE.md` |
 
 All on the PR: `gavinpola/pixel-agents#1`. The three pages share one design system ("The Pass": painter's tape, thermal tickets, embroidered patches, day/night service) and passed an adversarial design review plus a five-persona conversion test on the final copy.
 
@@ -41,6 +43,12 @@ Three concepts were built and torn down **today**, each by adversarial synthetic
 - **Model:** $19/mo · $149/yr membership (first mission free — pay when the plate lands) · $299 Academy season (live cohort, in-session exams) · $199 Gift-a-Year, never auto-renews. Unit reality: exams are rank-gated (2–3/kid/yr, ~15 min grading each); patches ~$4 vs $228/yr.
 - **Retention thesis:** the dojo, not the metaphor — belt-ceremony schools retain +22%; Duolingo's forgiveness mechanic cut churn ~21% (ours: pre-loaded Family Passes on a weekly logbook, no daily streak, no guilt).
 - **Kill gates (pre-registered):** V0 = 3 Dara-taught cohorts on Zoom + Stripe — sold out to non-friends at $299 or stop; >60% re-enrollment or it's a camp, not a school; ≥70% month-4 retention on the first 100–200 app families or we keep the school and kill the app.
+
+## Added this afternoon
+
+- **The Dara memo** — drafted in your voice, from you to her: the idea as honestly arrived at, why her, what exists, the honest risks, and a deliberately small ask (co-run three V0 cohorts this fall inside her existing teaching practice; one two-hour working session as the immediate step). Edit before sending — it's your relationship, not mine.
+- **Season One strawman** — 12 weeks, Commis induction to the Knife Exam, with every week shown in four versions (default / Chinese-American home / Mexican-American home / Zero-Shop) to prove the "one standard, every kitchen" architecture concretely. Written to be torn apart by Dara.
+- **Unit economics** added to the research (§12): membership ~75% gross margin, Academy ~58% — the investor panel's one open gap, closed.
 
 ## Decisions only you and Dara can make (flagged, not assumed)
 
