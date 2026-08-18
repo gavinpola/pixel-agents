@@ -1,243 +1,220 @@
-# Chef Mode — First-Principles Research
+# Chef Mode — First-Principles Research (v2)
 
 **What to build, who it's for, and why it wins.**
-Prepared for Gavin Pola & Dara Yu · August 2026
+Prepared for Dara Yu (CEO) & Gavin Pola (CTO) · August 2026
+*v2: rebuilt after a full square-zero pass — 13 synthetic customer personas, a three-investor red team, and an eight-path strategy scan. v1's thesis survived in parts; this document says plainly which parts died and why. The decision trail is in [DECISIONS.md](./DECISIONS.md).*
 
 ---
 
 ## 0. The answer, up front
 
-**Build Chef Mode: a website-first platform where a kid (8–13) cooks one real family dinner every week — and ranks up through a real kitchen brigade for doing it.**
+**Build Chef Mode: the cooking academy for ages 8–13. Baking-first missions, a real belt system with live ceremony, and one graduation every kid is chasing — cooking their family a full dinner, solo.**
 
-- **The problem:** Parents overwhelmingly believe cooking is an essential life skill and almost none of them are successfully transmitting it. 96% of parents say it's important their kids learn to cook; only 33% actually cook with their kids weekly. Schools abandoned the job (only ~25% of US high schools still offer home ec). Meanwhile tweens spend 5½ hours a day on entertainment screens and 86% of parents say managing that is a daily struggle.
-- **The wedge:** Not "get my kid into cooking" (a vitamin — aspirational, unscheduled, guilt-flavored). Instead: **the kid cooks dinner one night a week** (a painkiller — dinner has a deadline seven times a week, and one of those nights becomes solved). The screen is the map; the kitchen is the game.
-- **The retention engine:** A belt system for cooking. Kids progress through real brigade ranks — Commis → Line Cook → Sous Chef → Chef de Cuisine → Executive Chef — by passing real exams (cook a menu solo, family attests). Rank-ups ship a physical embroidered patch. This is the martial-arts model (families pay $100–150+/mo for years to chase belts) applied to the kitchen, where the rank ladder already exists and no one has used it.
-- **The buyer:** A millennial parent, HHI $100K+, who already pays for KiwiCo, Duolingo, or travel soccer. Price: **$24/mo per family** (siblings included) — squarely inside the validated $18.50–$28/mo band for kids' enrichment subscriptions, with software COGS instead of box COGS.
-- **The moat everyone else missed:** No perishables, no monthly box, no storefront. Every failed or plateaued competitor died on one of those three hills. We ship *ceremony* (a patch, an apron, a knife) — near-zero COGS, enormous meaning.
-- **The market:** ~$25–30B US kids-enrichment wallet (TAM) → ~$2.4B for cooking-specific enrichment (SAM) → $24–72M ARR at 1–3% capture in 5 years (SOM), before schools or international.
-- **The founders:** Two castmates from MasterChef Junior Season 1 — one became the youngest-ever MasterChef champion and a working culinary educator; the other went into venture, math-econ, and applied AI at a company founded by Nest's co-founder. The product thesis is their own biography.
+**Tagline: Earn the kitchen.**
 
-Everything below is the reasoning and evidence behind that answer.
-
----
-
-## 1. Method: the Build lens
-
-Gavin's framing request was to reason from first principles using Tony Fadell's *Build*. Five principles from the book serve as our decision filter throughout:
-
-1. **Painkillers, not vitamins.** The best products relieve a pain the customer feels on a schedule — a pain that "follows them home." Vitamins get bought once and abandoned; painkillers get repurchased forever. Every candidate idea below is tested against this first.
-2. **The story comes before the product.** If you can't make a stranger lean in with two sentences of "why," you don't have a product yet — you have a feature list. The story must work at a dinner party before it works in an app store.
-3. **The product is the whole journey.** From the first ad through month twelve — the signup box, the first cook night, the grandparent's phone lighting up — every touchpoint is the product. For a kids' product this is literal and physical, not just pixels.
-4. **V1 disrupts exactly one thing.** Fadell's Nest disrupted the thermostat — not the smoke alarm, not the lock, not the whole home (those came later, in order). A broad vision earns the right to exist by winning one narrow wedge first. Say no until it hurts.
-5. **Opinion-driven decisions, data-checked.** For a V1 there is no data yet. You commit to a specific customer you deeply understand, make the call, and pre-register the tests that would prove you wrong — instead of averaging yourself into mush. (Kill criteria: §12.)
+- **The problem:** 96% of parents call cooking an essential life skill; 33% ever cook with their kids weekly. Home ec survives in ~25% of US high schools. Tweens average 5½ hours of screens a day while 56% of them watch food content — 46% have tried cooking something they saw. An entire generation watches cooking five feet from a kitchen nobody will let them run.
+- **The product:** A two-tier academy. **Membership ($19/mo · $149/yr):** a weekend mission ticket at your rank (baking and assembly first — no knives, no weeknight stakes), a step-by-step Cook Mode, AI feedback on the bake you photograph, embroidered rank patches shipped when you pass exams, and a monthly live **Service** where Dara celebrates the week's rank-ups. **Academy cohorts ($299 / 8 weeks):** twelve kids, a live instructor (Dara first), live rank exams, a showcase finale — the dojo.
+- **The spine:** the kitchen brigade — Commis → Line Cook → Sous Chef → Chef de Cuisine → Executive Chef. Rank exams are real cooking, judged "not yet" rather than failed, and the two most coveted unlocks are physical: **the real chef's knife ships only when you pass the knife-skills exam**, and the **Line Cook belt is earned by cooking your family a full dinner solo** — the pride moment as a milestone every kid trains toward, not a weekly obligation that collides with soccer.
+- **Why baking first:** weekend-timed (no weeknight collision), shelf-stable ingredients (one normal grocery run — the perishables graveyard actually avoided, not displaced onto the parent), low stakes (a failed cake is a story; a failed dinner is a crisis at 6:45 on a Tuesday), the most shareable food genre kids know, squarely on Dara's CIA Baking & Pastry credential — and uniquely AI-gradeable, which is Gavin's moat to build.
+- **Why it retains:** martial arts doesn't retain families for years because of belts — it retains because of the **dojo**: scheduled live instruction, a peer cohort, public ceremony, and a parent who gets to drop off and leave. Chef Mode ships the whole stack, not the metaphor.
+- **The sequence:** revenue in weeks, not quarters. V0 is three Dara-taught cohorts sold on Zoom + Stripe to her warm audience — re-enrollment above 60% is the thesis test that precedes serious code.
+- **The ceiling:** Kumon ($1B+), School of Rock (nine-figure exit), Outschool ($200M ARR with no owned curriculum or brand) — structured skill instruction for kids is a proven giant category, and cooking has no category king at any age. The age-up arc is built in: the kids who watched Dara win MasterChef Junior in 2013 are now 18–26, in first apartments, and 71% of them say they want to learn to cook.
 
 ---
 
-## 2. The founders (and why this is unfair founder-market fit)
+## 1. Method
 
-### Dara Yu
-- Runner-up on **MasterChef Junior Season 1** (2013) at age 12; came up through kids' cooking camps in LA before that ([Chef Eric's Culinary Classroom](https://culinaryclassroom.com/2014/05/kids-camp-success-story-dara-yu-from-masterchef-junior/)).
-- Winner of **MasterChef Season 12 "Back to Win"** (2022) — the **youngest champion in the show's US history**, and the only person ever to go from MasterChef Junior contestant to adult-show winner ([Wikipedia](https://en.wikipedia.org/wiki/MasterChef_(American_TV_series)_season_12), [LAmag](https://lamag.com/tv/qa-dara-yu-the-youngest-and-first-angeleno-masterchef-winner/)).
-- Culinary Institute of America graduate (Baking & Pastry, high honors, 2021); kitchen experience at A.O.C., The Tasting Kitchen, Bouchon Bakery, Dominique Ansel ([CIA bio](https://www.ciachef.edu/cia-bios/dara-yu/)).
-- **Already a working culinary educator:** instructor at The Gourmandise School (Santa Monica), founder of the Food For Yu consulting brand, endowed a CIA scholarship for young chefs, runs pop-ups rooted in her grandmother's Chinese cooking (Congee & Crullers). Her stated mission: elevating "culinary literacy" and helping people "rediscover joy, beauty and play through food."
-- Audience: ~61K Instagram (@chefdarayu) — meaningful credibility, not yet distribution at scale. The platform is how her credibility becomes distribution, not the other way around.
+Two passes, per Tony Fadell's *Build*:
 
-### Gavin Pola
-- **Also a MasterChef Junior Season 1 contestant** (2013, age 10) — the same season as Dara ([Wikipedia](https://en.wikipedia.org/wiki/MasterChef_Junior_(American_TV_series)_season_1)).
-- UCLA Mathematical Economics '24; founded Gryphon Ventures (student-run VC); now **Applied AI & GTM at Mill** — the food-tech company founded by **Matt Rogers, co-founder of Nest**. The Fadell operating system isn't just a book Gavin read; it's the lineage of the company he works inside.
+**Pass 1 (v1):** painkiller-vs-vitamin screening of Dara's raw vision, three research sweeps (founders, competitive landscape, market data), first product thesis: "a kid cooks one family dinner a week."
 
-### Why this matters strategically
-Fadell's second principle says the story precedes the product. This story writes itself: **two kids met on a cooking show for children in 2013. Twelve years later, one is the youngest MasterChef champion ever and the other builds AI products at a Nest founder's company. They know, from the inside, what happens when a kid is taken seriously in a kitchen — and they're building the system that does it for every family.** Kids' cooking education isn't a market they researched; it's the thing that shaped both of their lives. Investors call this founder-market fit. Fadell calls it having an opinion you've earned.
+**Pass 2 (square zero):** question everything, including our own concept. We ran:
+- a **six-parent synthetic panel** (personas spanning $58K–$400K HHI, suburban/rural/urban, picky eaters, gamer kids, teens) reacting to four concept shapes, with a deliberate hidden-workload probe;
+- a **seven-voice user/channel/expert panel** (kids 9, 12, 13; a grandparent gift-buyer; a pediatric dietitian; an after-school director; a churned Raddish subscriber);
+- a **three-investor red team** (consumer-subscription specialist, kids-brand operator, contrarian partner) instructed to kill the pitch;
+- an **eight-path strategy scan** rescoring the concept against every credible alternative (co-op family product, baking-first, live academy, Gen Z adult, B2B, media-first, AI sous-chef, hybrids).
+
+Synthetic research is not customer discovery — it's a cheap way to find the objections real customers will have, before spending months finding them expensively. Everything below that survived did so against active attack; the five Build principles (painkiller not vitamin; story before product; whole-journey design; V1 disrupts one thing; opinion-driven, data-checked with pre-registered kill criteria) remain the decision lens.
 
 ---
 
-## 3. From Dara's broad vision to one wedge
+## 2. The founders — and why this is unfair founder-market fit
 
-Dara's raw idea list, sorted by what each actually is:
+### Dara Yu — CEO
+- Runner-up on **MasterChef Junior Season 1** (2013) at age 12; came up through LA kids' cooking camps before that.
+- Winner of **MasterChef Season 12 "Back to Win"** (2022) — the **youngest champion in US history**, and the only person ever to go from MasterChef Junior to winning the adult show ([Wikipedia](https://en.wikipedia.org/wiki/MasterChef_(American_TV_series)_season_12)).
+- **Culinary Institute of America, Baking & Pastry Arts, high honors** — the credential is pastry, and v2's baking-first curriculum finally makes it load-bearing. Kitchen experience: A.O.C., The Tasting Kitchen, Bouchon Bakery, Dominique Ansel ([CIA bio](https://www.ciachef.edu/cia-bios/dara-yu/)).
+- **Already a working culinary educator:** instructor at The Gourmandise School (Santa Monica), founder of a CIA scholarship for young chefs, Food For Yu consulting brand, heritage pop-ups (Congee & Crullers, from her grandmother's recipes). She teaches paying students every week — V0 is her existing practice, productized.
+- ~61K Instagram. Honest read from the red team: that is credibility, not distribution. The media flywheel is a job to do, not an asset in hand.
 
-| Idea | What it really is | Verdict |
-|---|---|---|
-| "An environment that grows as you learn / adapts to your cooking journey" | A **mechanic** (progression + personalization), not a problem | Keep — it becomes the rank/skill system, not the pitch |
-| "Something for kids" | A **user**, not a problem | Right direction; needs a verb and a schedule |
-| "Community — in-person partnerships with restaurants and chefs" | A **channel and a moat**, not a V1 | V2: real-world quests, chef-guest "boss battles," patch ceremonies at partner restaurants |
-| "Private schools and public schools" | A **buyer** (B2B) | V3: school sales cycles are 12–18 months and kill consumer V1s; enter with consumer love as proof (the Duolingo path). Note: FoodCorps just cut its budget >40% after federal funding turmoil — the school food-ed vacuum is real, and it will still be there in three years |
-| Customer quote: "How do I get my kids more into cooking?" | **The pull.** Real, repeated, unprompted demand | This is the thread — but it must be sharpened from a vitamin into a painkiller |
+### Gavin Pola — CTO
+- **MasterChef Junior Season 1 contestant** (2013, age 10) — the same season. They met there.
+- UCLA Mathematical Economics '24; founded Gryphon Ventures; **Applied AI & GTM at Mill** — the food-tech company from Nest co-founder Matt Rogers. The AI bake-feedback engine (§7) is his core build and the company's technical moat.
 
-**The sharpening.** "I want my kid to be into cooking" has no deadline, so it loses to homework, soccer, and the iPad every single week. But dinner has a deadline — seven of them a week, forever. Attach the aspiration to the clock and it becomes a painkiller:
-
-> **One night a week, the kid cooks. The whole product exists to make that night succeed.**
-
-This one sentence passes every test at once: it's scheduled (retention), it's real (the family literally eats the output), it's a relief (one dinner a week the parent doesn't cook), it's a story a parent tells other parents unprompted ("Thursday is Maya's night — she made ramen from scratch"), and it's measurable (we count dinners cooked, not app opens).
+### Why the pairing is the strategy
+Every asset is load-bearing in v2: Dara's pastry credential is the curriculum; her teaching practice is the delivery; her championship is the brand; Gavin's AI is the margin engine; their shared origin is the story: **two kids met at twelve as competitors on a cooking show for children. She became the youngest MasterChef champion in history and a professional culinary educator; he became an AI builder at a Nest founder's food-tech company. Now they're building the academy they wish had existed — where the generation that watches cooking all day finally learns to cook, taught by the person every kid already watched win.**
 
 ---
 
-## 4. The problem, quantified
+## 3. The problem, quantified
 
-**Parents believe it and can't do it.**
-- 96% of US parents say it's important their children learn to cook or bake; only 33% cook with their kids weekly, and 47% do so monthly or less ([Ben's Beginners national survey](https://www.prnewswire.com/news-releases/nationwide-survey-reveals-family-cooking-activities-influence-healthy-eating-215654301.html); 2013 vintage — the oldest number we rely on, flagged accordingly, and the belief-behavior gap it describes has only widened as home ec vanished).
-- The #1 stated reason parents want to cook with kids: teaching a life skill (42%); #2: quality time (30%).
+*(Load-bearing numbers, all sourced in §14; vintage flags noted.)*
 
-**The institution that used to do this is gone.**
-- Home economics / Family & Consumer Sciences enrollment fell ~38% in a decade; only about **25% of US high schools** still offer a dedicated course ([NPR](https://www.npr.org/sections/thesalt/2018/06/14/618329461/despite-a-revamped-focus-on-real-life-skills-home-ec-classes-fade-away), [Salon 2024](https://www.salon.com/2024/02/04/we-need-home-economics-now-more-than-ever/)).
-- The result shows up downstream: ~15% of adolescents can't prepare a meal without help ([J Nutr Educ Behav](https://www.sciencedirect.com/science/article/abs/pii/S1499404615006594)); 28% of American adults say they can't cook ([Tufts](https://www.nutritionletter.tufts.edu/general-nutrition/28-of-americans-cant-cook/)).
+**Parents believe it and can't transmit it.** 96% of US parents say it's important their children learn to cook; only 33% cook with their kids weekly (survey is 2013-vintage — our oldest number, flagged; the institutional collapse since only widens the gap it describes). The #1 stated reason to cook with kids: teaching a life skill.
 
-**The screen-time pain is at an all-time high.**
-- Tweens (8–12) average **5h33m/day** of entertainment screen media ([Common Sense Census](https://www.commonsensemedia.org/press-releases/the-common-sense-census-media-use-by-tweens-and-teens-new-research-finds-youtube-videos-beat-out-tv-and)).
-- **86% of parents** of kids ≤12 say keeping screen time reasonable is a day-to-day priority; 42% call it one of their biggest ([Pew, Oct 2025, n=3,054](https://www.pewresearch.org/internet/2025/10/08/how-parents-manage-screen-time-for-kids/)).
+**The institution that did this is gone.** Home ec / FCS enrollment fell ~38% in a decade; only ~25% of US high schools still offer a course. Downstream: ~15% of adolescents can't prepare a meal without help; 28% of US adults say they can't cook.
 
-**The health payoff is peer-reviewed, not vibes.**
-- Kids involved in cooking show significantly higher vegetable preference and intake ([RCT baseline, n=1,231](https://academic.oup.com/cdn/article/4/4/nzaa028/5775304); [Appetite lab study](https://www.sciencedirect.com/science/article/abs/pii/S0195666314001573)).
-- Cooking skill in adolescence predicts better diet quality **ten years later** ([Utter et al., 10-yr longitudinal](https://pmc.ncbi.nlm.nih.gov/articles/PMC6086120/)).
-- Context: 21.1% of US children 2–19 have obesity — a record high as of CDC's 2026 reporting ([CDC/NHANES](https://www.cdc.gov/nchs/data/hestat/hestat112.htm)).
+**Screen-time pain is at policy level.** Tweens 8–12 average 5h33m/day of entertainment screens; 86% of parents of kids ≤12 call managing it a day-to-day priority (Pew, Oct 2025).
 
-**And the kids are already fans — of watching.**
-- 56% of Gen Alpha (8–18) watch food content; **46% have tried cooking something they saw** ([Datassential via Food Institute](https://foodinstitute.com/focus/cooking-up-a-storm-gen-alpha-kids-have-become-tiny-tastemakers/)). Nick DiGiovanni has 27M YouTube subscribers; MrBeast's Feastables did ~$250M revenue in 2024. The demand side of kid food culture is enormous — and 100% of the supply is spectator content. Nobody converts watching into cooking.
+**The kids are already obsessed — as spectators.** 56% of Gen Alpha watch food content; 46% have tried cooking something they saw. Nick DiGiovanni: 27M subscribers. Feastables: ~$250M revenue. The supply side of kid food culture is 100% watching, 0% curriculum.
 
-The problem statement, compressed: **an entire generation of parents wants to transmit a life skill they have no system for transmitting, while their kids watch cooking videos five feet from a kitchen.**
+**The health evidence is real but must be claimed honestly** (our dietitian persona's line, adopted as policy): kids are demonstrably **more willing to try foods they cook themselves** — cooking involvement improves vegetable acceptance, reduces food neophobia, and builds cooking self-efficacy in RCTs; adolescent cooking skill predicts diet quality ten years later. We never claim "eat better," we never let plate scores touch what anyone eats (technique, effort, presentation only), and food-safety certification is built into rank exams.
+
+---
+
+## 4. What we tested — and what died
+
+This section is the heart of the square-zero pass. Four v1 claims were killed by the panels and red team; naming them is what makes the rest of the document trustworthy.
+
+### Died #1: "The kid cooks dinner = the parent gets relief."
+The hidden-workload probe was brutal: with shopping, weeknight supervision, and cleanup counted, the weekly-family-dinner product was **net relief for one of six parent households**. Worse, "relief" marketing sets a promise month 2 contradicts — converting quiet churn into resentful churn. *Replacement:* Chef Mode is honestly a **premium enrichment activity whose trajectory is independence**. Supervision provably decays by design; every mission states the parent's actual job ("your job tonight: 5 minutes — oven in, oven out"); and the night off arrives as a **graduation** (the Line Cook dinner exam), not a week-one promise.
+
+### Died #2: The weekly family dinner as the core unit.
+Dinner is the highest-stakes slot in the home: a failed mission ruins the family's actual meal at 6:45 PM with hungry siblings, and a fixed weeknight ritual loses to soccer season, December, and summer. The panel's calendar-collision objection was near-universal. *Replacement:* **weekend missions** (baking/assembly first), flexible scheduling, vacation freezes, summer programming — and the family dinner preserved as the belt exam every kid trains toward. Same pride, none of the weekly stakes.
+
+### Died #3: The knife in the signup kit.
+The operator-investor called a blade shipped to 8-year-olds at signup "uninsurable-grade liability with zero retention function"; the grandmother persona's first question was "a real knife? for a nine-year-old?" *Replacement:* **the knife is earned** — it ships when the kid passes the supervised knife-skills exam, with documented progression. This is simultaneously safer, insurable, more giftable, and a better story: the product's deepest hook for kids is *forbidden competence gated by earned trust*, and the earned knife is that hook made physical.
+
+### Died #4: Belts without a dojo.
+The strategist's sharpest cut: martial arts retains families 2–4 years because of scheduled live instruction, a peer cohort, public ceremony, and a parent who drops off and leaves. v1 copied the belts and skipped the dojo — "ranks without ceremony are a progress bar, and progress bars don't retain ten-year-olds past week six." *Replacement:* the live layer is core, not garnish — monthly live Services in the membership, live cohorts and live exams in the Academy tier.
+
+### Survived, against attack:
+- **The mission/rank/exam engine.** The solo rank exam was the single most respected mechanic across every kid persona (9, 12, and 13 alike): "a solo practical exam is a flex."
+- **The brigade.** Cool at 8–10 as belts-and-badges; cool at 11–13 *as credential* (real French terms read as insider knowledge — "Commis" gets an instant gloss, never a dumbing-down).
+- **Physical patches** — provided they look like vintage French workwear, not scouting-for-children.
+- **The churned-Raddish-subscriber fit** — the strongest single datapoint in the panels. Why she quit Raddish: it was on *her* plate, it never progressed, it never touched a real outcome. The academy fixes all three, and she said so.
+- **The name.** "Chef Mode" tested older and better than anything with "family" or "kids" in it.
 
 ---
 
 ## 5. The customer
 
-### The user: "Maya," age 8–13
-Old enough for real knives (supervised) and real heat; young enough that "you're in charge of dinner Thursday" is thrilling rather than a chore. She watches cooking videos, has opinions about food, and has never been given real responsibility for a meal. What she wants isn't cooking — it's **status, mastery, and being taken seriously.** The brigade gives her all three.
+### The user
+- **Core: ages 8–11** ("Mateo") — peak belts-and-badges age, Minecraft progression fluency, forbidden-competence hunger. The mission drop with a 60-second trailer is his beg-your-mom mechanism.
+- **Second register: ages 11–13** ("Zoe") — baking-TikTok native, allergic to anything kid-coded, follows creators not apps. She joins through Dara's content, stays for credentials ("Certified: Viennoiserie II" on a clean card = flex), and demands the brand law below.
+- **Consciously conceded: 13+ boys** ("Jayden") — hardest cold acquisition in kids' consumer; reachable later via the adult track. But his standard is the design bar: *nothing in the product should be impossible for a 13-year-old to admit to.*
 
-### The buyer: her parent
-Millennial, 33–45, HHI $100K+, values-driven, time-poor. Already pays for enrichment: 71% of parents have kids in extracurriculars; average after-school spend is ~$731/child/yr and rising, with youth-sports families averaging $1,016/yr per sport ([LendingTree](https://www.lendingtree.com/credit-cards/study/kids-extracurriculars/), [Aspen Institute](https://projectplay.org/news/2025/2/24/project-play-survey-family-spending-on-youth-sports-rises-46-over-five-years)). They feel three specific guilts: screens (86%), food battles, and the nagging sense they're raising a kid who won't be able to feed themselves. One product relieving all three at $24/mo is not a hard sell — it's cheaper than one takeout order it replaces weekly.
+### The brand law (from the kid panel, adopted verbatim)
+Never "kids," "junior," "little" anywhere user-facing. No mascots, cartoon chef hats, confetti, XP jingles, or pre-written share captions. Credential aesthetics, not game aesthetics. One visual register serving 8–13 must err older — younger kids adopt older aesthetics, never the reverse. Kill line: *would a 12-year-old let a friend see this open on her phone?*
+
+### The buyer
+Millennial parent, 33–45, HHI $100K+, already paying for enrichment (~$731/child/yr average; $85–155/mo for sports or music). Segments that convert and retain: the **enrichment investor** (Priya — wants real skill, hates gamification: give her the printed mission cards and the skill ladder she can narrate), the **foodie parent of a gamer kid** (Dave — converts instantly; retained only if the kid checks the app unprompted, so the mission-drop loop must have real teeth), the **tween's parent** (Tanya — converts via her daughter, who arrives through Dara's TikTok). The **single-parent capable-kid household** (Marcus) converts at the annual price with pantry-honest recipes. **Excluded from paid targeting:** scratch-cooking budget-constrained households (no willingness to pay, credible-sounding negative reviews) and any marketing that promises a screen-time cure.
 
 ### The second buyer: grandparents
-Gift-ability is a quiet superpower of the category (KiwiCo built a business on it). "I bought my grandkid the thing where she cooks dinner and I get a photo of the plate every week" is the best grandparent gift since the framed school photo. The signup kit (apron, knife, patch board) is designed to be given.
-
-### Willingness-to-pay ladder (validated price points)
-| Product type | Price | Evidence |
-|---|---|---|
-| Digital-only family app | ~$10/mo | Duolingo Super Family $119.99/yr |
-| Kids kit subscription | $18.50–$28/mo | KiwiCo $18.50–23.95; Raddish $20–27.95; Little Passports/ATK ~$25 |
-| Live group classes | $15–25/session | Outschool cooking vertical |
-| In-person lessons/sports | $85–155+/mo | Music lessons ~$155/mo; youth sports ~$85/mo |
-
-**Chef Mode at $24/mo** sits at the top of the app band and inside the kit band — while carrying software margins (patches and paper, not monthly boxes) and delivering outcomes the $85+/mo tier promises (real skill, real credential, real instructor in Dara's live services).
+"She was on MasterChef — I watched that show" is gift rocket fuel. Requirements from the Linda persona, adopted: a physical **Gift-a-Year box** ($199, prepaid, *never* auto-renews), progressive knife system spelled out in a parent-readable pamphlet, three-minute checkout, printable gift card for missed birthdays. Her objection-flip line goes on the box: *"KiwiCo crafts end up in the trash. This one, the family eats."*
 
 ---
 
-## 6. Competitive landscape: everyone died on a hill we don't have to climb
+## 6. Competitive landscape: the graveyard, named honestly
 
-Full sourcing in §14. The pattern across ~25 companies researched:
+The red team's rule, adopted: don't say "the category cleared" — show the graveyard and name the one variable no corpse tested.
 
-**Hill 1: Shipping food.** Chef'd (dead 2018), Yumble (dead twice — 2022 and 2024), Foodstirs ($17.7M raised, dead ~2022), Nurture Life ($13M revenue on $36.5M raised). Perishable logistics for families is a capital incinerator. *We ship nothing perishable, ever. The family already buys groceries; we just write the list.*
-
-**Hill 2: The monthly box.** Raddish Kids — the category leader — bootstrapped for a decade to roughly $9M revenue and 2M lifetime boxes, then quietly sold in July 2025. KiwiCo, the best operator in kids' subscriptions, killed its own cooking crate (Yummy Crate) in its 2024 restructure. America's Test Kitchen shut down its Young Chefs' Club box and retreated to books and licensing. A box of recipe cards has a value ceiling and an engagement floor: it arrives whether or not the kid cooked, so it neither rewards nor compounds. *Our physical goods ship only when the kid achieves something. The patch is a trophy, not inventory.*
-
-**Hill 3: The storefront.** Young Chefs Academy shrank from ~100+ franchise units to 26; Little Kitchen Academy raised ~$15M and is closing locations. After-school-only utilization can't carry retail rent. *We use the 30M kitchens families already own.*
-
-**Hill 4: Pure content.** Nomster Chef (dead 2020), and the entire spectator layer — 27M-subscriber creators, MasterClass, ChefClub's billions of views — none of it produces a kid who can cook, because watching isn't a progression system. *Content is our top-of-funnel and our technique library, never the product.*
-
-**What has never been tried** (the white space, confirmed independently by the landscape research): a gamified, progression-based system with verified real-kitchen skills — streaks, skill trees, rank credentials, family-plan social mechanics — the Duolingo playbook (FY2025: $1.04B revenue, 12.2M paying subs; friend streaks are their single best retention lever) applied to the one domain kids are already obsessed with watching. Ages 8–14 progression is specifically unowned: Toca Kitchen owns ages 2–8 *fantasy* cooking (1B+ downloads proves the theme's pull), camps own episodic summers, and nobody owns the multi-year journey with credentialing.
+- **Shipping food died:** Chef'd (dead 2018), Yumble (dead twice), Foodstirs ($17.7M raised, dead ~2022). And the subtler version: a weekly *dinner* curriculum quietly re-imports the perishables problem as parent shopping labor. Baking-first genuinely escapes it — flour, butter, sugar, eggs, one normal grocery run.
+- **Boxes plateaued:** Raddish — the category leader — bootstrapped a decade to ~$9M and sold quietly (2025). KiwiCo killed its own cooking crate. ATK shut its box and retreated to books/licensing. A box arrives whether or not the kid cooked; it neither rewards nor compounds.
+- **Storefronts shrank:** Young Chefs Academy ~100+ units → 26; Little Kitchen Academy raised ~$15M and is closing sites. After-school-only utilization can't carry rent. (Sticky Fingers — asset-light, in-school, 330+ schools — is the in-person model that works, and our eventual B2B channel echoes it.)
+- **Pure content converts nothing:** Nomster Chef (dead), MasterClass (inspiration, not skill), ChefClub (billions of views monetized as merchandise), 27M-subscriber creators. Watching isn't a progression system.
+- **The untested variable:** structured **live instruction + earned credential + real-world output** for cooking. That's not white space by accident — it's the shape that requires a credentialed teacher-founder to start, which is the one asset this team has and the graveyard didn't. Benchmarks for the shape: Kumon ($1B+), School of Rock (nine-figure exit on live academy + progression for a creative skill), Outschool ($200M ARR on live kids' classes with no owned curriculum), youth sports/music at $85–155/mo — the largest, most durable spend categories in the enrichment wallet are all *live + progressive + ceremonial*.
 
 ---
 
-## 7. The product: Chef Mode V1
+## 7. The product
 
-**One sentence:** A website where a kid picks a weekly dinner mission, cooks it for real in Cook Mode, gets scored by the family, and climbs the brigade.
+### Membership — $19/mo or $149/yr (per family, siblings included)
+The weekly loop, weekend-timed:
+1. **The drop.** A new mission ticket lands with a 60-second trailer (MrBeast-thumbnail energy for the 8–10 register, moody technique-film energy for 11–13). Three tickets open at your rank; pick one. Pantry-honest: every ticket shows *"~$9 of ingredients, any supermarket"* and the parent's exact job (*"5 min: oven in, oven out"*).
+2. **Cook Mode.** One step at a time, big type, technique video at the exact step it's needed, timers, safety gates matched to parent-set ceilings.
+3. **The money shot.** Every mission ends in a photograph-able result — the lamination pull, the crumb shot, the mirror glaze. The kid photographs it; the **AI reviews the bake** (crumb structure, browning, lamination layers — baking is precise, visual, and repeatable, which makes it uniquely machine-gradeable) and returns Dara-calibrated feedback plus a beautiful exportable result card. No in-app social feed; parent-executed sharing; COPPA-clean by architecture.
+4. **Progression.** Skills bank toward rank exams. Exams are readiness-gated — the app doesn't offer one until telemetry says the kid will pass; the only grades are *pass* and *not yet*; patches ship on passing. **The knife exam ships the knife. The Line Cook exam is dinner for the family, cooked solo.**
+5. **The Service.** Monthly live ceremony — Dara (later, instructors) celebrates rank-ups by name, demos next month's signature technique, answers kid questions. Ceremony is the retention event; kids attend because their name might be called.
 
-**The weekly loop** (the entire V1 — everything else is refused):
+### Academy — $299 per 8-week cohort
+Twelve kids, one live instructor, weekly sessions, live rank exams, a showcase finale families attend. Dara teaches the first cohorts; the codified curriculum + AI feedback then leverage Dara-trained instructors (the Outschool lesson: live kids' classes clear the market at $15–25/session; ours carry an owned curriculum and a credential). The Academy is simultaneously the premium tier, the retention dojo, and the recurring test of the company's scaling question.
 
-1. **Sunday — Pick the mission (5 min, screen).** Three "order tickets" at the kid's rank. Picking one auto-sends the shopping list to the parent's phone. Dara's curriculum: ~60 missions at launch, each teaching 2–3 named skills.
-2. **Cook Night (60–90 min, kitchen).** Cook Mode: one step at a time in big type, technique video exactly at the step that needs it, built-in timers, "adult check" pauses at hot-pan moments (parent-configurable safety levels). The kid runs the pass; the parent is demoted to sous chef — by design, since the #1 failure mode of family cooking is the parent taking over.
-3. **The Pass (2 min).** Plate photo → family taste scores → XP and skill credit. Grandma's phone lights up.
-4. **Progression.** Skills accrue toward **rank exams**: cook a defined menu solo, family attests with video. Passing ships an embroidered patch to the door. Ranks: Commis → Line Cook → Sous Chef → Chef de Cuisine → Executive Chef (whose exam is teaching a younger kid — the growth loop is the top of the skill tree).
-5. **The streak that matters:** consecutive **weeks with a family dinner cooked** — "weeks on the line." We count dinners, not sessions. It's the metric a parent would invent themselves, and it makes our engagement metric identical to our customer's outcome metric. (Fadell principle 5: this alignment is what makes the gamification honest.)
-
-**The adaptive environment** (Dara's original instinct, correctly placed): mission difficulty, skill pacing, and technique refreshers adapt to the kid's performance and the parent's safety settings. In 2026 this is a thin AI layer over a well-structured curriculum — cheap to build, and it makes the sixth month feel as fresh as the first.
-
-**V1 says no to:** shipping ingredients · schools · restaurant partnerships · under-8s · a general recipe library (we are a curriculum, not a cookbook) · native apps (responsive web reaches every kitchen device on day one; the phone-propped-on-the-counter is our hardware).
-
-**Physical goods, exactly two kinds:**
-- **Signup kit** (folded into first payment, gift-able): apron, kid-scaled real chef's knife, patch board. Day-one tangible value; the unboxing IS the first ad.
-- **Rank patches** (shipped on exam pass): COGS under $3, meaning off the charts. The Scouts merit-badge / karate-belt economics.
+### The parent product (a designed second user, not just a payer)
+Weekly two-line brief, prep-ahead flags, "the one moment to praise tonight," supervision-decay tracker ("Maya has done the last 3 bakes with zero help"), safety ceilings, spend transparency, vacation freeze.
 
 ---
 
-## 8. Gamification × real world: the design law
+## 8. The sin, still Pride — now with ceremony
 
-**The screen is the map. The kitchen is the game.** Every screen minute either sets up or debriefs a kitchen session. This single law resolves the tension every kids' product fights: we are the rare subscription whose success *reduces* screen time. Twenty minutes of planning buys ninety minutes of knives, heat, and a family at a table. Parents don't tolerate Chef Mode screen time — they brag about it.
-
-Borrowed deliberately from the best retention machines, with the dishonest parts removed:
-- From **Duolingo**: streaks (weekly, not daily — matched to the real cadence), family-visible progress, leagues replaced by the community "Service" shoutout (rank-ups, not rankings — we celebrate absolute progress, never comparative losing).
-- From **martial arts**: belts (ranks), testing under observation, ceremony. Parents pay for years because progression is legible and earned. A black belt means something because you can't buy it.
-- From **Scouts**: the physical patch as identity object. It goes on the apron; the apron goes to Thanksgiving.
-- **Refused**: daily-guilt mechanics, loot boxes, kid-facing purchases, comparative leaderboards. The brand is trust; one dark pattern bankrupts it.
-
-### The seven-sins question, answered honestly
-Gavin's theory: every D2C product runs on one of the seven deadly sins. Ours does too — **Pride.** Twice over: the kid's pride of genuine mastery, and the parent's pride broadcast (the plate photo, the "my 9-year-old made this" post — which is simultaneously our CAC engine). Gluttony is the surface pleasure; envy between parents powers the share loop. But pride is the load-bearing sin, and it's the only one of the seven that **compounds with real competence** — you can't feel proud of a skill you don't have, so the engagement loop and the customer's genuine interest point the same direction. That's the structural difference between Duolingo and a slot machine, and it's why this product can be both viral and wholesome. (It's also the sin martial arts, Scouts, and Eagle projects have monetized for a century — we're in good company.)
+The seven-sins answer survives v2 unchanged in substance and stronger in mechanism: the product monetizes **pride** — the kid's pride of earned, dangerous, real competence; the parent's pride broadcast (result cards, patch ceremonies, the graduation dinner); now amplified by the only sin-delivery mechanism older than software: **public ceremony**. Pride remains the one sin that compounds with genuine skill, which is why the engagement loop and the customer's real interest point the same direction — the structural difference between Duolingo and a slot machine.
 
 ---
 
-## 9. Market size
+## 9. Market
 
-**TAM — US kids' enrichment wallet: ~$25–30B/yr.** 33.3M US families with children ([Census 2024](https://fred.stlouisfed.org/series/TTLFMCU)); ~36–38M kids aged 6–14; average enrichment spend ~$731/child/yr ([LendingTree](https://www.lendingtree.com/credit-cards/study/kids-extracurriculars/)). Cross-checked against components: youth sports ~$40B, camps $3–4B+, NA cooking classes ~$2.8B.
-
-**SAM — cooking-specific kids' enrichment: ~$2.4B/yr.** ~25M US households with a kid in the 6–14 band → 71% extracurricular-active → ~46% food-engaged (share of Gen Alpha who've actually tried cooking what they watched) → **~8M households** × $300/yr (validated price band) ≈ **$2.4B**. Sanity-checked against the NA cooking-class market ($2.8B) and kids' subscription-box market ($1–4B) — same order of magnitude. (Honest flag: no analyst publishes a "kids cooking platform" number; this SAM is derived, not observed. §12 lists it as a model risk.)
-
-**SOM — 5-year credible capture: $24–72M ARR.** 1–3% of SAM = 80K–240K subscribing families at ~$300/yr. Benchmarks bracket it: Raddish ~$9M (the floor — no product-led growth, no software), KiwiCo ~$100M+ (kit-first ceiling), Duolingo $1.04B (the ceiling if Chef Mode becomes the default way kids learn to cook, with international expansion — early UK signal: only 48% of UK youth get any food-education curriculum time).
-
-**Expansion vectors beyond SOM:** schools (V3 — the FoodCorps retrenchment and Charlie Cart's 720-unit hardware model prove institutional demand with no dominant earned-revenue player), teens/adults aging up with their ranks, international anglophone, and the Dara-led live/experiential layer.
+- **Wallet (TAM context):** ~$25–30B/yr US kids-enrichment spend (33.3M families with children; ~$731/child/yr average; youth sports alone ~$40B by industry count). The academy's real comparison set — music lessons, martial arts, Kumon, youth sports — is the *largest and stickiest* part of that wallet.
+- **SAM:** ~8M US households with a food-engaged kid 6–14 and enrichment budget (25M in-band households × 71% extracurricular-active × ~46% food-engaged) × $150–300/yr blended ≈ **$1.2–2.4B/yr** — before the adult track. (Honest flag, kept from v1: no analyst publishes this category; the SAM is derived arithmetic, sanity-checked against the $2.8B NA cooking-class market and $1–4B kids-box market.)
+- **SOM (yr 5):** 1–3% of SAM ≈ **$25–70M ARR** — e.g., 60–150K memberships plus 10–25K annual Academy seats. Floor/ceiling brackets: Raddish $9M (box, no software, no live) · KiwiCo ~$100M (kit ceiling) · Outschool $200M ARR (live, no curriculum) · Kumon $1B+ (what owning credentialed skill instruction looks like).
+- **The venture kicker:** the age-up arc. MasterChef Junior S1 aired in 2013 — its audience is now 18–26; 71% of adult Gen Z say they want to learn to cook; adults are self-paying (no buyer/user split) and fully digital. Same engine, aged-up belts.
 
 ---
 
 ## 10. Business model
 
-- **$24/mo or $199/yr per family.** Siblings included — a sibling is a retention feature (family streak insurance), not a seat to monetize.
-- **Gross margin:** software-class. Physical COGS ≈ signup kit (~$25, amortized into first payment; also sold as a $59 gift SKU) + patches ($3 per rank-up, ~2–3/yr per active kid).
-- **CAC:** three organic engines before paid — (1) the plate-photo share loop (every week, every family, a pride artifact with our name on it), (2) Dara + creator partnerships (the spectator layer becomes our funnel; creators get curriculum credit, we get their audience), (3) grandparent gifting.
-- **LTV shape:** the belt system is the churn answer. A kid mid-way to Sous Chef doesn't cancel — the rank lives in the kitchen, on the apron, in identity. Martial arts retains families 2–4 years on exactly this psychology; no digital cooking product has ever had a reason to be retained that long.
-- **V2 revenue:** live masterclass services with Dara and guest chefs (Outschool validates $15–25/session), city chapters and partner-restaurant patch ceremonies (Dara's community instinct, now with density to support it), premium "exam menus" for holidays.
-- **V3 revenue:** schools/districts licensing the curriculum (DreamBox playbook: get evidence-rated, then sell B2B on proof), ESA/voucher channels (eat2explore already demonstrates eligibility).
-- **Never:** ads, kid-targeted purchases, selling family data, perishables.
+| | Membership | Academy | Gift-a-Year |
+|---|---|---|---|
+| Price | $19/mo · $149/yr | $299 / 8 weeks | $199 one-time, never auto-renews |
+| Contains | Weekly missions, Cook Mode, AI bake review, patches, monthly live Service | 12-kid live cohort, live exams, showcase | Annual membership + starter box (apron, patch board, pamphlet — **no knife**) |
+| COGS shape | Software + ~$3 patches on achievement | Instructor hours (Dara → trained instructors) | ~$30 box |
+| Role | Retention engine, volume | Dojo, premium, validation vehicle | Q4 acquisition engine |
+
+Economics honesty (from the red team, kept): kids-D2C paid CAC is likely underwater at sector LTVs, so **the media flywheel is a survival requirement, not a growth garnish** — Dara produces mission-derived short-form 3×/week from day one; every mission is designed to generate clippable content; zero paid spend until an organic CAC proxy exists. COPPA is architected day one (~$30–75K year-one legal/compliance, budgeted); insurance quotes precede the next investor meeting; Dara full-time at close is a stated condition of raising. **Never:** ads, kid-targeted purchases, perishables, auto-renewing gifts.
 
 ---
 
 ## 11. Why now
 
-1. **Peak chef-as-hero culture for this exact age group.** The Bear, MasterChef Junior's decade of cultural residue, Nailed It, 27M-subscriber kid-chef creators, Feastables at $250M — kids' food fandom has never been bigger, and it is 100% spectator.
-2. **The screen-time backlash is policy now, not just guilt** — 86% of parents actively managing it (Pew, Oct 2025), school phone bans spreading. Parents are actively shopping for off-screen structure.
-3. **Home ec is dead and not coming back**; the 2025 federal funding cuts (FoodCorps −40%) mean schools will buy, not build, when they return to this — and the consumer brand that owns the category gets that call.
-4. **AI just made the hard part cheap.** Dara's "environment that grows with you" — adaptive curriculum, personalized pacing, technique feedback on plate photos — was a moonshot in 2019 and is a thin, cheap layer in 2026.
-5. **The category just cleared.** Raddish sold quietly, KiwiCo exited cooking, ATK retreated to licensing, and essentially zero venture capital has entered "kids learn to cook" as a software category in 2023–2026. The field is empty at the exact moment the demand data peaks.
-6. **Dara is at peak credibility with a working educator practice** and no scaled product yet — the founder window is open now.
+1. **Peak chef-as-hero culture for this age group** — The Bear, a decade of MasterChef Junior residue, 27M-subscriber kid-chef creators, Feastables at $250M — all spectator, none participatory.
+2. **Screen-time backlash became policy** — 86% of parents actively managing it; phone bans spreading; parents shopping for structured off-screen identity.
+3. **Home ec is extinct** and 2025's federal cuts (FoodCorps −40%) gutted the nonprofit fallback — when institutions return to food education, they'll license, and the consumer brand that owns the category gets the call.
+4. **AI just made the moat buildable** — photo-based technique feedback calibrated by a champion educator was a moonshot in 2019 and is a two-person build in 2026. Baking's visual precision makes it the one culinary domain where AI grading works *today*.
+5. **The founder window is open** — Dara at peak credibility with a working educator practice and no scaled product; her original audience aging into the expansion market on schedule.
 
 ---
 
-## 12. Risks and kill criteria (pre-registered, per principle 5)
+## 12. Risks and kill criteria (pre-registered)
 
 | Risk | Honest statement | Test / kill criterion |
 |---|---|---|
-| The ritual doesn't hold | Weekly kid-cooked dinner may collapse under real family chaos | If <40% of trial families complete 3 cook nights in month one → format is wrong; fix before scaling |
-| Pride loop doesn't fire | Maybe families won't share plates/patches | If <25% of rank-ups get organically shared → the ceremony needs redesign |
-| It's a toy, not a belt system | Novelty subscriptions churn at month 3–4 | If month-6 family retention <60% → we've built Raddish-with-extra-steps; stop and rebuild progression |
-| SAM is derived, not observed | No analyst covers this category; our $2.4B is arithmetic | Mitigant: every input is sourced; the bottom-up check (Raddish/KiwiCo/Outschool revealed demand) is independent of the top-down math |
-| Raddish's small scale = weak demand? | The bear case: the category leader only reached ~$9M | Counter-evidence: Raddish was a box with no software, no progression, no growth loop — and still shipped 2M boxes bootstrapped. KiwiCo/ATK/Little Passports all kept entering. The demand is real; the product shape was wrong |
-| Safety incident | A kid gets hurt cooking with our product | Non-negotiable design: parent-set safety ceilings, adult-check steps hard-coded into missions, age-gated technique unlocks, insurance + counsel from day one. (2013-vintage stat flag from §4 applies to demand numbers, never to safety.) |
-| Key-person risk (Dara) | Brand = founder early on | Deliberate: Dara is the head of curriculum and the face, but ranks/patches/missions are the brand kids bond with; guest chefs pluralize the face from V2 |
+| Demand is imaginary | Synthetic panels aren't customers | **V0 gate:** 3 cohorts sold out to non-friends at $299 within 6 weeks of announcement, or stop |
+| The thesis is re-enrollment | A cohort that doesn't re-book is a camp, not an academy | **>60% cohort re-enrollment** into the next session; below 40% = kill |
+| Membership retains like the sector (4-month lifetimes) | The graveyard's physics may apply to us | ≥60% week-8 mission completion; **≥70% month-4 logo retention** on the first 100–200 non-friend families; sector-standard decay = stop and pivot to Academy-only |
+| Dara doesn't scale | If NPS collapses under instructor #2, it's a lifestyle business | Instructor #2 cohort NPS within 10 points of Dara's by month 9 — this gates all hiring |
+| Parent workload boomerang | Even weekend missions can become mom's chore | Track % of missions completed with ≤10 min parent involvement; it must rise monthly |
+| Safety incident | One ER visit outweighs everything | Knife gated behind examined skill; heat gated by parent ceilings; insurance quoted before fundraising; food-safety curriculum in every exam |
+| Key-person brand risk | Dara is the face | Ranks/patches/missions are the brand kids bond with; instructors pluralize the face from V2; the curriculum is the company |
+| COPPA | Under-13 data + photos | Parent-executed sharing only; verifiable consent flow; compliance architecture before launch, not after |
 
 ---
 
 ## 13. Roadmap
 
-- **V1 (months 0–9): the wedge.** Website, 60-mission curriculum, Cook Mode, brigade ranks, patches, family feed. 500-family paid beta in LA (Dara's Gourmandise/pop-up network is the seed community). Ship, measure the three kill criteria, iterate the ritual.
-- **V2 (months 9–24): the world grows** (Dara's "environment that adapts," fully realized). Adaptive missions, live Service Nights with Dara and guest chefs, city chapters, partner-restaurant patch ceremonies, gifting SKU, creator curriculum collabs.
-- **V3 (years 2–4): the institution.** Schools/district licensing with evidence ratings (run the study — §4's academic base makes this credible), ESA/voucher channels, international anglophone, teen/adult rank extensions. The kid who started at 9 is 13 and teaching a Commis: the Executive Chef exam *is* the growth engine.
+- **V0 (weeks 0–10, no code):** Three Dara-taught baking cohorts, ages 8–13, sold to her audience on Zoom + Stripe. Patch #1 shipped, showcase finale held, re-enrollment measured. This validates price, curriculum, and the ceremony effect for roughly the cost of a laptop.
+- **V1 (months 3–9):** Membership app — mission tickets, Cook Mode, ranks, AI bake review v1, monthly live Service, parent surface, Gift-a-Year for Q4. Media flywheel running 3×/week throughout.
+- **V2 (months 9–18):** Instructor #2 + the NPS gate; savory tracks unlock at upper ranks (**the Line Cook dinner exam ships here** — the family-dinner pride moment, earned); B2B curriculum pilots (after-school sites, free, co-designed, ingredient-stipended — the equity program done quietly and honestly before any press release).
+- **V3 (18+ months):** Instructor marketplace leverage, school/ESA licensing (evidence-rated — run the 60-family neophobia study with a university partner, ~$20K), and the **adult Gen Z track**: same engine, aged-up belts, the audience that watched her win now cooking their first dinner-party menu.
 
 ---
 
 ## 14. Source appendix
 
-**Founders:** [MCJ S1](https://en.wikipedia.org/wiki/MasterChef_Junior_(American_TV_series)_season_1) · [MasterChef S12](https://en.wikipedia.org/wiki/MasterChef_(American_TV_series)_season_12) · [CIA bio](https://www.ciachef.edu/cia-bios/dara-yu/) · [LAmag Q&A](https://lamag.com/tv/qa-dara-yu-the-youngest-and-first-angeleno-masterchef-winner/) · [Food For Yu](https://www.foodforyu.com/) · [CIA scholarship](https://ciachef.academicworks.com/opportunities/11519) · [Congee & Crullers](https://ca.style.yahoo.com/masterchef-star-pops-congee-crullers-190003207.html) · [Mill/Matt Rogers](https://techcrunch.com/2023/01/17/nest-co-founder-matt-rogers-new-startup-is-trash)
+**Founders:** [MCJ S1](https://en.wikipedia.org/wiki/MasterChef_Junior_(American_TV_series)_season_1) · [MasterChef S12](https://en.wikipedia.org/wiki/MasterChef_(American_TV_series)_season_12) · [CIA bio](https://www.ciachef.edu/cia-bios/dara-yu/) · [LAmag Q&A](https://lamag.com/tv/qa-dara-yu-the-youngest-and-first-angeleno-masterchef-winner/) · [Food For Yu](https://www.foodforyu.com/) · [CIA scholarship](https://ciachef.academicworks.com/opportunities/11519) · [Congee & Crullers](https://ca.style.yahoo.com/masterchef-star-pops-congee-crullers-190003207.html) · [Mill / Matt Rogers](https://techcrunch.com/2023/01/17/nest-co-founder-matt-rogers-new-startup-is-trash)
 
-**Demand & pain:** [Ben's Beginners 96%/33%](https://www.prnewswire.com/news-releases/nationwide-survey-reveals-family-cooking-activities-influence-healthy-eating-215654301.html) · [Pew screen time 2025](https://www.pewresearch.org/internet/2025/10/08/how-parents-manage-screen-time-for-kids/) · [Common Sense tween screen census](https://www.commonsensemedia.org/press-releases/the-common-sense-census-media-use-by-tweens-and-teens-new-research-finds-youtube-videos-beat-out-tv-and) · [NPR home ec decline](https://www.npr.org/sections/thesalt/2018/06/14/618329461/despite-a-revamped-focus-on-real-life-skills-home-ec-classes-fade-away) · [Salon 2024](https://www.salon.com/2024/02/04/we-need-home-economics-now-more-than-ever/) · [Adolescent cooking ability](https://www.sciencedirect.com/science/article/abs/pii/S1499404615006594) · [10-yr longitudinal](https://pmc.ncbi.nlm.nih.gov/articles/PMC6086120/) · [Veg intake RCT](https://academic.oup.com/cdn/article/4/4/nzaa028/5775304) · [Appetite lab study](https://www.sciencedirect.com/science/article/abs/pii/S0195666314001573) · [CDC obesity](https://www.cdc.gov/nchs/data/hestat/hestat112.htm) · [Gen Alpha food content](https://foodinstitute.com/focus/cooking-up-a-storm-gen-alpha-kids-have-become-tiny-tastemakers/) · [Gen Z cooking video habits](https://thespoon.tech/when-it-to-cooking-videos-gen-zers-love-tiktok-millennials-embrace-youtube/)
+**Demand & pain:** [96%/33% survey](https://www.prnewswire.com/news-releases/nationwide-survey-reveals-family-cooking-activities-influence-healthy-eating-215654301.html) (2013 — flagged) · [Pew screen time 2025](https://www.pewresearch.org/internet/2025/10/08/how-parents-manage-screen-time-for-kids/) · [Common Sense tween census](https://www.commonsensemedia.org/press-releases/the-common-sense-census-media-use-by-tweens-and-teens-new-research-finds-youtube-videos-beat-out-tv-and) · [NPR home-ec decline](https://www.npr.org/sections/thesalt/2018/06/14/618329461/despite-a-revamped-focus-on-real-life-skills-home-ec-classes-fade-away) · [Salon 2024](https://www.salon.com/2024/02/04/we-need-home-economics-now-more-than-ever/) · [Adolescent cooking ability](https://www.sciencedirect.com/science/article/abs/pii/S1499404615006594) · [10-yr longitudinal](https://pmc.ncbi.nlm.nih.gov/articles/PMC6086120/) · [Veg-acceptance RCT](https://academic.oup.com/cdn/article/4/4/nzaa028/5775304) · [Appetite lab study](https://www.sciencedirect.com/science/article/abs/pii/S0195666314001573) · [CDC obesity](https://www.cdc.gov/nchs/data/hestat/hestat112.htm) · [Gen Alpha food content](https://foodinstitute.com/focus/cooking-up-a-storm-gen-alpha-kids-have-become-tiny-tastemakers/) · [Gen Z cooking videos](https://thespoon.tech/when-it-to-cooking-videos-gen-zers-love-tiktok-millennials-embrace-youtube/) · [Gen Z wants to learn](https://dfaingredients.com/trends/gen-z-eating-habits/) (vendor survey — flagged)
 
-**Market sizing:** [Census families](https://fred.stlouisfed.org/series/TTLFMCU) · [childstats age brackets](https://www.childstats.gov/americaschildren23/demo.asp) · [LendingTree enrichment spend](https://www.lendingtree.com/credit-cards/study/kids-extracurriculars/) · [Aspen youth sports](https://projectplay.org/news/2025/2/24/project-play-survey-family-spending-on-youth-sports-rises-46-over-five-years) · [Deloitte back-to-school](https://www.deloitte.com/us/en/about/press-room/deloitte-2025-back-to-school-survey.html) · [Duolingo FY2025](https://investors.duolingo.com/news-releases/news-release-details/duolingo-surpasses-50-million-daily-active-users-grows-dau-36) · [US meal kits](https://www.grandviewresearch.com/industry-analysis/us-meal-kit-delivery-services-market-report) · [UK food ed gap](https://www.sustainweb.org/news/feb26-hungry-for-change-report-2026/)
+**Market sizing:** [Census families](https://fred.stlouisfed.org/series/TTLFMCU) · [childstats age brackets](https://www.childstats.gov/americaschildren23/demo.asp) · [LendingTree enrichment spend](https://www.lendingtree.com/credit-cards/study/kids-extracurriculars/) · [Aspen youth sports](https://projectplay.org/news/2025/2/24/project-play-survey-family-spending-on-youth-sports-rises-46-over-five-years) · [Duolingo FY2025](https://investors.duolingo.com/news-releases/news-release-details/duolingo-surpasses-50-million-daily-active-users-grows-dau-36) · [Music lesson pricing](https://www.creativesoulmusic.com/blog/comprehensive-guide-to-understanding-music-lesson-costs-in-2024-1) · [UK food-ed gap](https://www.sustainweb.org/news/feb26-hungry-for-change-report-2026/)
 
-**Competitors:** [Raddish](https://www.raddishkids.com/) ([founder history](https://www.forbes.com/sites/jenniferpalumbo/2021/06/30/how-one-mom-has-made-a-business-out-of-cooking-to-educate-kids/)) · [KiwiCo Yummy Crate discontinued](https://boxes.hellosubscription.com/subscription-box/yummy-crate-by-kiwico/) · [ATK Young Chefs' Club](https://www.prnewswire.com/news-releases/americas-test-kitchen-empowers-kids-with-its-new-young-chefs-club-300911398.html) → [Little Passports licensing](https://www.littlepassports.com/subscription/kitchen-adventures/) · [Foodstirs failure](https://www.looper.com/1428277/sarah-michelle-gellar-whatever-happened-to-her/) · [Yumble failure](https://www.looper.com/1477930/whatever-happened-yumble-after-shark-tank/) · [Chef'd failure](https://www.grocerydive.com/news/grocery--chefd-gets-chopped-meal-kit-company-shuts-down/533850/) · [Young Chefs Academy FDD](https://sharpsheets.io/blog/young-chefs-academy-franchise-fdd-profits-costs/) · [Little Kitchen Academy closures](https://communityimpact.com/austin/north-northwest-austin/business/2024/07/09/little-kitchen-academy-closes-austin-location/) · [Sticky Fingers](https://stickyfingerscooking.com/) · [Charlie Cart](https://charliecart.org/portable-kitchen-teaching/) · [FoodCorps cuts](https://foodcorps.org/blog-americorps-changes/) · [Outschool](https://research.contrary.com/company/outschool) · [ChefClub](https://tracxn.com/d/companies/chefclub/__ZU8SgfgN109fSslzv3Lenlwqju5AF6I29Y2x6nzD5fc) · [Toca Boca 1B downloads](https://www.forbes.com/sites/dbloom/2024/11/20/toca-boca-tops-1-billion-downloads-of-its-games/) · [Duolingo retention mechanics](https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth) · [Nomster Chef](https://www.nomsterchef.com/our-story) · [Kids Cook Real Food](https://kidscookrealfood.com/media/) · [Sur La Table kids](https://www.surlatable.com/cooking-classes/kids-teens-summer-cooking-series/) · [Nick DiGiovanni](https://sites.prh.com/knifedrop)
+**Competitors & benchmarks:** [Raddish](https://www.raddishkids.com/) · [KiwiCo Yummy Crate discontinued](https://boxes.hellosubscription.com/subscription-box/yummy-crate-by-kiwico/) · [ATK Young Chefs' Club](https://www.prnewswire.com/news-releases/americas-test-kitchen-empowers-kids-with-its-new-young-chefs-club-300911398.html) → [Little Passports licensing](https://www.littlepassports.com/subscription/kitchen-adventures/) · [Foodstirs](https://www.looper.com/1428277/sarah-michelle-gellar-whatever-happened-to-her/) · [Yumble](https://www.looper.com/1477930/whatever-happened-yumble-after-shark-tank/) · [Chef'd](https://www.grocerydive.com/news/grocery--chefd-gets-chopped-meal-kit-company-shuts-down/533850/) · [Young Chefs Academy FDD](https://sharpsheets.io/blog/young-chefs-academy-franchise-fdd-profits-costs/) · [Little Kitchen Academy closures](https://communityimpact.com/austin/north-northwest-austin/business/2024/07/09/little-kitchen-academy-closes-austin-location/) · [Sticky Fingers](https://stickyfingerscooking.com/) · [Charlie Cart](https://charliecart.org/portable-kitchen-teaching/) · [FoodCorps cuts](https://foodcorps.org/blog-americorps-changes/) · [Outschool](https://research.contrary.com/company/outschool) · [ChefClub](https://tracxn.com/d/companies/chefclub/__ZU8SgfgN109fSslzv3Lenlwqju5AF6I29Y2x6nzD5fc) · [Toca Boca 1B downloads](https://www.forbes.com/sites/dbloom/2024/11/20/toca-boca-tops-1-billion-downloads-of-its-games/) · [Duolingo retention mechanics](https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth) · [Nick DiGiovanni](https://sites.prh.com/knifedrop)
 
-*Vintage flags: the 96%/33% survey is 2013; tween screen census is 2021; Raddish revenue is a third-party estimate; kids-subscription-box market sizes vary 4× across research shops. All other load-bearing numbers are 2024–2026.*
+*Method note: the persona panels, red team, and strategy scan in §1 are synthetic (simulated) research runs — cheap objection-discovery, not customer evidence. V0's sold-out-cohort gate exists precisely because none of this counts until strangers pay.*
