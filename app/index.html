@@ -37,6 +37,7 @@
       --flame: #FF6A24; --flame-deep: #D14E0A;
       --yolk: #FFBE2E; --stamp: #E0524C;
       --steel-hi: #39414D; --steel-lo: #232A34; --steel-ink: #E6EAF0;
+      --ink-faint: #828899; --bronze: #C98B54; --silver: #9AA4B4; --goldt: #D9A62E;
       --glow: rgba(255, 176, 84, .10);
       --sh-card: 0 1px 1px rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.3), 0 12px 24px rgba(0,0,0,.35);
       --sh-paper: 0 2px 0 rgba(0,0,0,.5), 0 14px 28px rgba(0,0,0,.45);
@@ -52,6 +53,7 @@
     --flame: #FF6A24; --flame-deep: #D14E0A;
     --yolk: #FFBE2E; --stamp: #E0524C;
     --steel-hi: #39414D; --steel-lo: #232A34; --steel-ink: #E6EAF0;
+    --ink-faint: #828899; --bronze: #C98B54; --silver: #9AA4B4; --goldt: #D9A62E;
     --glow: rgba(255, 176, 84, .10);
     --sh-card: 0 1px 1px rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.3), 0 12px 24px rgba(0,0,0,.35);
     --sh-paper: 0 2px 0 rgba(0,0,0,.5), 0 14px 28px rgba(0,0,0,.45);
@@ -114,8 +116,8 @@
   .scribble > svg { position: absolute; left: -3%; bottom: -8px; width: 106%; height: 14px; overflow: visible; }
 
   @keyframes stampin { from { opacity: 0; transform: scale(1.12) rotate(1.2deg); } 55% { opacity: 1; } to { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); } }
-  .view.active .stamp-in { animation: stampin .3s cubic-bezier(.2,.9,.25,1.2) both; animation-delay: calc(var(--i, 0) * 70ms); }
-  @media (prefers-reduced-motion: reduce) { .view.active .stamp-in { animation: none; } * { transition-duration: .01ms !important; } }
+  .view.active .stamp-in, #cookmode .stamp-in { animation: stampin .3s cubic-bezier(.2,.9,.25,1.2) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+  @media (prefers-reduced-motion: reduce) { .view.active .stamp-in, #cookmode .stamp-in { animation: none; } * { transition-duration: .01ms !important; } }
 
   /* ============ SHELL ============ */
   .shell { max-width: 1120px; margin: 0 auto; padding: 0 22px 110px; }
@@ -125,9 +127,10 @@
   nav.tabs { display: flex; gap: 3px; margin-left: auto; overflow-x: auto; padding: 3px; background: var(--ground-2); border-radius: 12px; border: 1px solid var(--line-soft); }
   nav.tabs button { padding: 8px 15px; border-radius: 9px; font-weight: 650; font-size: 14.5px; color: var(--ink-soft); white-space: nowrap; }
   nav.tabs button[aria-selected="true"] { background: var(--ink); color: var(--ground); box-shadow: 0 2px 5px rgba(22,24,31,.25); }
-  .registers { display: flex; align-items: center; gap: 0; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .registers button { font-size: 12px; font-weight: 700; padding: 6px 11px; color: var(--ink-faint); letter-spacing: .03em; }
-  .registers button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+  .registers { display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 10px;
+    background: linear-gradient(180deg, var(--steel-lo), var(--steel-hi)); box-shadow: inset 0 1px 3px rgba(0,0,0,.28); }
+  .registers button { font-size: 11.5px; font-weight: 700; padding: 5px 11px; color: var(--steel-ink); opacity: .6; letter-spacing: .03em; border-radius: 7px; }
+  .registers button[aria-pressed="true"] { background: var(--ink); color: var(--ground); opacity: 1; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
 
   main { position: relative; }
   .view { display: none; }
@@ -146,7 +149,7 @@
   /* the ticket (paper artifact — constant across themes) */
   .ticket { background: linear-gradient(180deg, var(--paper), var(--paper-2)); color: var(--paper-ink); position: relative;
     padding: 40px 28px 24px; font-family: "IBM Plex Mono", monospace; box-shadow: var(--sh-paper); border-radius: 2px; }
-  .ticket.tilt { transform: rotate(-1.1deg); }
+  .ticket.tilt { --r: -1.1deg; transform: rotate(var(--r)); }
   .ticket::before { content:""; position: absolute; top: 13px; left: 50%; width: 15px; height: 15px; transform: translateX(-50%);
     border-radius: 50%; background: radial-gradient(circle at 42% 36%, var(--ground) 0 44%, #cfc6ae 48% 100%);
     box-shadow: inset 0 1px 2.5px rgba(0,0,0,.4); }
@@ -201,8 +204,10 @@
   .board { display: grid; gap: 26px; margin-top: 22px; }
   @media (min-width: 860px) { .board { grid-template-columns: repeat(3, 1fr); align-items: start; } }
   .board .ticket { padding-top: 36px; }
-  .board .ticket:nth-child(2) { transform: rotate(.8deg); }
-  .board .ticket:nth-child(3) { transform: rotate(-.7deg); }
+  .board .t-dish { font-size: 24px; }
+  .lockrow .t-dish { font-size: 22px; }
+  .board .ticket:nth-child(2) { --r: .8deg; transform: rotate(var(--r)); }
+  .board .ticket:nth-child(3) { --r: -.7deg; transform: rotate(var(--r)); }
   .board .ticket.pick { cursor: pointer; transition: transform .14s ease, box-shadow .14s ease; }
   .board .ticket.pick:hover { transform: translateY(-5px) rotate(0deg); box-shadow: var(--sh-lift); }
   .lockrow { display: grid; gap: 26px; margin-top: 30px; }
@@ -210,7 +215,7 @@
   .ticket.locked { opacity: .78; }
   .ticket.locked .t-dish { color: var(--paper-soft); }
   .locktape { position: absolute; top: 34%; left: -6%; right: -6%; text-align: center; z-index: 2; }
-  .locktape .tape { font-size: 13px; width: 100%; }
+  .locktape .tape { font-size: 11px; width: 100%; }
 
   /* ============ BRIGADE (ranks/repertoire/tools) ============ */
   .brigade-grid { display: grid; gap: 30px; padding-top: 28px; }
@@ -222,7 +227,7 @@
   .patchslot .p-name { font-weight: 700; font-size: 13px; margin-top: 8px; }
   .patchslot .p-req { font-size: 11px; color: var(--ink-faint); font-family: "IBM Plex Mono", monospace; margin-top: 1px; }
   .patchslot.locked svg { filter: grayscale(1) opacity(.35); }
-  .examcard { margin-top: 26px; border: 2.5px solid var(--ink); outline: 1.5px solid var(--ink); outline-offset: 4px;
+  .examcard { margin-top: 26px; border: 2.5px solid var(--paper-ink); outline: 1.5px solid var(--paper-ink); outline-offset: 4px;
     border-radius: 4px; padding: 18px 20px; background: var(--paper); color: var(--paper-ink); box-shadow: var(--sh-paper); position: relative; }
   .examcard h4 { font-size: 18px; font-weight: 800; }
   .examcard p { font-size: 13.5px; color: var(--paper-soft); margin-top: 6px; }
@@ -238,7 +243,7 @@
   .repcard .r-meta { padding: 9px 11px 11px; }
   .repcard .r-name { font-weight: 700; font-size: 13px; line-height: 1.25; }
   .repcard .r-tier { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: .1em; margin-top: 3px; }
-  .tier-bronze { color: #A05F2C; } .tier-silver { color: #7A8494; } .tier-gold { color: #B8860B; }
+  .tier-bronze { color: var(--bronze, #A05F2C); } .tier-silver { color: var(--silver, #7A8494); } .tier-gold { color: var(--goldt, #B8860B); }
   .repcard.ghost { border-style: dashed; opacity: .65; }
   .repcard.ghost .r-art { filter: grayscale(1) opacity(.5); }
 
@@ -261,8 +266,8 @@
   @media (min-width: 1040px) { .logbook { grid-template-columns: repeat(3, 1fr); } }
   .logpage { background: linear-gradient(180deg, var(--paper), var(--paper-2)); color: var(--paper-ink); border-radius: 3px;
     box-shadow: var(--sh-paper); padding: 18px 20px 16px; position: relative; }
-  .logpage:nth-child(odd) { transform: rotate(.5deg); }
-  .logpage:nth-child(even) { transform: rotate(-.5deg); }
+  .logpage:nth-child(odd) { --r: .5deg; transform: rotate(var(--r)); }
+  .logpage:nth-child(even) { --r: -.5deg; transform: rotate(var(--r)); }
   .logpage .l-week { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: .16em; color: var(--paper-soft); }
   .logpage .l-dish { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 19px; margin: 6px 0 2px; }
   .logpage .l-verdict { font-size: 13px; color: var(--paper-soft); font-family: "Instrument Sans", sans-serif; line-height: 1.45; }
@@ -308,7 +313,8 @@
     background: linear-gradient(180deg, var(--ground), var(--ground-2)); }
   #cookmode.open { display: flex; }
   .cm-bar { display: flex; align-items: center; gap: 16px; padding: 12px 18px; margin: 12px 18px 0; border-radius: 12px; }
-  .cm-bar .cm-dish { font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cm-bar .cm-dish { font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+  @media (max-width: 520px) { .cm-bar .cm-dish { display: none; } }
   .cm-exit { font-weight: 650; font-size: 13.5px; opacity: .75; padding: 5px 9px; border-radius: 7px; }
   .cm-exit:hover { opacity: 1; }
   .cm-segs { display: flex; gap: 4px; flex: 1; min-width: 50px; }
@@ -396,7 +402,7 @@
         <div class="greet">
           <span class="kicker">Saturday service · Household brigade: the Chens</span>
           <h1 class="stamp-in" style="--i:0">Yes, Chef Maya.</h1>
-          <p class="sub stamp-in" style="--i:1">Your <b>14th week of service</b>. This one's from your own kitchen — Grandma Yu taught it to your mom, your mom logged it, and Sage thinks your wok work is ready for it.</p>
+          <p class="sub stamp-in" style="--i:1">Your <b>14th week of service</b>. This one's from your own kitchen — Grandma Yu taught it to your mom, Grandma recorded it for the cookbook, and Sage thinks your wok work is ready for it.</p>
           <div class="service-tapes stamp-in" style="--i:2">
             <span class="tape sage">WEEK 14 OF SERVICE</span>
             <span class="tape t2 small">2 FAMILY PASSES LEFT</span>
@@ -438,7 +444,7 @@
           <div class="ticket tilt fiber stamp-in" style="--i:2">
             <div class="t-top">*** CHEF MODE · ORDER 0027 ***</div>
             <div class="t-dish">Grandma Yu's<br>Egg Fried Rice</div>
-            <p class="t-note">Day-old rice, soft-scrambled egg, scallions two ways. From your family's cookbook — first logged by Grandma Yu, 1987.</p>
+            <p class="t-note">Day-old rice, soft-scrambled egg, scallions two ways. Grandma Yu's recipe — in the family since 1987, recorded in her own voice last Thanksgiving.</p>
             <hr class="t-rule">
             <div class="t-cols"><span><b>SAT</b> 5:30 PM</span><span><b>FEEDS</b> 4</span><span><b>~$9</b> ANY MARKET</span><span><b>45</b> MIN</span></div>
             <hr class="t-rule">
@@ -461,25 +467,25 @@
         <span class="tape t3 small">COMMIS LEVEL · SEASON: AUTUMN KITCHEN</span>
       </div>
       <div class="board">
-        <div class="ticket pick fiber stamp-in" style="--i:0" role="button" tabindex="0" data-dish="Grandma Yu's Egg Fried Rice">
+        <div class="ticket pick fiber stamp-in" style="--i:0" role="button" tabindex="0" data-dish="Grandma Yu's Egg Fried Rice" data-price="$9">
           <div class="t-top">ORDER 0027</div>
-          <div class="t-dish" style="font-size:24px;">Grandma Yu's Egg Fried Rice</div>
+          <div class="t-dish">Grandma Yu's Egg Fried Rice</div>
           <hr class="t-rule">
           <div class="t-cols"><span><b>45 MIN</b></span><span><b>~$9</b></span><span>HEAT ▲▲</span></div>
           <p class="t-note" style="margin-top:10px;">Family cookbook dish. Golds your wok technique.</p>
           <div class="barcode"></div>
         </div>
-        <div class="ticket pick fiber stamp-in" style="--i:1" role="button" tabindex="0" data-dish="Crispy Chicken Tacos">
+        <div class="ticket pick fiber stamp-in" style="--i:1" role="button" tabindex="0" data-dish="Crispy Chicken Tacos" data-price="$12">
           <div class="t-top">ORDER 0028</div>
-          <div class="t-dish" style="font-size:24px;">Crispy Chicken Tacos, Lime Crema</div>
+          <div class="t-dish">Crispy Chicken Tacos, Lime Crema</div>
           <hr class="t-rule">
           <div class="t-cols"><span><b>50 MIN</b></span><span><b>~$12</b></span><span>HEAT ▲▲▲</span></div>
-          <p class="t-note" style="margin-top:10px;">New ingredient for your passport: tomatillo.</p>
+          <p class="t-note" style="margin-top:10px;">New ingredient on the board: tomatillo.</p>
           <div class="barcode"></div>
         </div>
-        <div class="ticket pick fiber stamp-in" style="--i:2" role="button" tabindex="0" data-dish="Tomato Soup and Inside-Out Grilled Cheese">
+        <div class="ticket pick fiber stamp-in" style="--i:2" role="button" tabindex="0" data-dish="Tomato Soup and Inside-Out Grilled Cheese" data-price="$8">
           <div class="t-top">ORDER 0029</div>
-          <div class="t-dish" style="font-size:24px;">Tomato Soup &amp; Inside-Out Grilled Cheese</div>
+          <div class="t-dish">Tomato Soup &amp; Inside-Out Grilled Cheese</div>
           <hr class="t-rule">
           <div class="t-cols"><span><b>40 MIN</b></span><span><b>~$8</b></span><span>HEAT ▲▲</span></div>
           <p class="t-note" style="margin-top:10px;">A re-cook silvers your pan-toast card.</p>
@@ -488,23 +494,23 @@
       </div>
       <div class="lockrow">
         <div class="ticket locked fiber">
-          <div class="locktape"><span class="tape hot" data-r-adventure="UNLOCKS AFTER THE LINE COOK TRIAL" data-r-pro="UNLOCKS AT LINE COOK">UNLOCKS AT LINE COOK</span></div>
+          <div class="locktape"><span class="tape hot" data-r-adventure="AFTER THE LINE COOK TRIAL" data-r-pro="UNLOCKS AT LINE COOK">UNLOCKS AT LINE COOK</span></div>
           <div class="t-top">ORDER 0034</div>
-          <div class="t-dish" style="font-size:22px;">Seared Salmon, Miso Butter Greens</div>
+          <div class="t-dish">Seared Salmon, Miso Butter Greens</div>
           <hr class="t-rule">
           <div class="t-cols"><span>SEARING II REQUIRED</span></div>
         </div>
         <div class="ticket locked fiber">
-          <div class="locktape"><span class="tape hot" data-r-adventure="UNLOCKS AFTER THE LINE COOK TRIAL" data-r-pro="UNLOCKS AT LINE COOK">UNLOCKS AT LINE COOK</span></div>
+          <div class="locktape"><span class="tape hot" data-r-adventure="AFTER THE LINE COOK TRIAL" data-r-pro="UNLOCKS AT LINE COOK">UNLOCKS AT LINE COOK</span></div>
           <div class="t-top">ORDER 0036</div>
-          <div class="t-dish" style="font-size:22px;">Hand-Rolled Dumpling Service</div>
+          <div class="t-dish">Hand-Rolled Dumpling Service</div>
           <hr class="t-rule">
           <div class="t-cols"><span>A FULL-FAMILY SERVICE</span></div>
         </div>
         <div class="ticket locked fiber">
           <div class="locktape"><span class="tape hot">UNLOCKS AT SOUS CHEF</span></div>
           <div class="t-top">ORDER 0041</div>
-          <div class="t-dish" style="font-size:22px;">Steak Night: Cast Iron &amp; Pan Sauce</div>
+          <div class="t-dish">Steak Night: Cast Iron &amp; Pan Sauce</div>
           <hr class="t-rule">
           <div class="t-cols"><span>EARNED CAST IRON REQUIRED</span></div>
         </div>
@@ -537,7 +543,7 @@
 
         <div class="repertoire stamp-in" style="--i:1">
           <span class="kicker">Your repertoire · bronze on first cook · silver on a solo re-cook · gold when you teach it</span>
-          <h3>12 dishes down. A lifetime to go.</h3>
+          <h3>Five dishes down. A lifetime to go.</h3>
           <div class="repgrid" id="repGrid"></div>
         </div>
       </div>
@@ -623,7 +629,7 @@
           <div class="ledger-line"><b>Knife:</b> claw grip solid; scallion coins even. Chef's knife exam candidate in ~3 weeks.</div>
           <div class="ledger-line"><b>Heat:</b> controls a wok on medium-high; knows why oil shimmers.</div>
           <div class="ledger-line"><b>Food safety:</b> raw-egg handling certified in the Commis exam. Raw chicken comes with the next rank.</div>
-          <div class="ledger-line"><b>At the table:</b> has tried 11 new ingredients this season — including the mushrooms.</div>
+          <div class="ledger-line"><b>Taste:</b> seasons, tastes, adjusts without being told — the habit that separates cooking from following instructions.</div>
         </div>
 
         <div class="pcard stamp-in" style="--i:4">
@@ -718,18 +724,21 @@
       <div class="t-name">${t.n}</div><div class="t-how">${t.how}</div></div>`).join('');
 
   const REP = [
-    { a: 'rice',  n: 'Egg Fried Rice',   t: 'gold',   note: 'TAUGHT TO LEO' },
-    { a: 'ramen', n: 'Ramen Night',      t: 'silver', note: 'SOLO RE-COOK' },
+    { a: 'rice',  n: 'Egg Fried Rice',   t: 'ghost',  note: 'FIRED — THIS SATURDAY' },
+    { a: 'ramen', n: 'Ramen Night',      t: 'gold',   note: 'TAUGHT TO LEO' },
     { a: 'burger',n: 'Smash Burgers',    t: 'silver', note: 'SOLO RE-COOK' },
     { a: 'pasta', n: 'Pesto Pasta',      t: 'bronze', note: 'FIRST COOK' },
     { a: 'soup',  n: 'Tomato Soup',      t: 'bronze', note: 'FIRST COOK' },
-    { a: 'taco',  n: 'Crispy Tacos',     t: 'ghost',  note: 'NOT YET COOKED' },
+    { a: 'taco',  n: 'Crispy Tacos',     t: 'bronze', note: 'FIRST COOK' },
   ];
   document.getElementById('repGrid').innerHTML = REP.map((d, i) =>
     `<div class="repcard ${d.t === 'ghost' ? 'ghost' : ''} stamp-in" style="--i:${i}" role="button" tabindex="0">
        <div class="r-art">${DISH_ART[d.a]}</div>
        <div class="r-meta"><div class="r-name">${d.n}</div>
        <div class="r-tier ${d.t !== 'ghost' ? 'tier-' + d.t : ''}">${d.t === 'ghost' ? '· · ·' : d.t.toUpperCase()} · ${d.note}</div></div></div>`).join('');
+  document.querySelectorAll('.repcard').forEach(c => c.addEventListener('click', () =>
+    showToast(c.classList.contains('ghost') ? 'Fired for this Saturday — cook it once to stamp it bronze.'
+      : 'Silver and gold come from re-cooks and teaching. Sage offers a re-cook when the timing is right.')));
   const riceSlot = document.getElementById('art-slot-rice');
   if (riceSlot) riceSlot.outerHTML = DISH_ART.rice;
 
@@ -746,11 +755,7 @@
   document.querySelectorAll('.registers button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('.registers button').forEach(x => x.setAttribute('aria-pressed', x === b));
     const reg = b.dataset.reg;
-    document.querySelectorAll('[data-r-' + reg + ']').forEach(el => {
-      el.childNodes.length && el.children.length === 0
-        ? el.textContent = el.getAttribute('data-r-' + reg)
-        : el.textContent = el.getAttribute('data-r-' + reg);
-    });
+    document.querySelectorAll('[data-r-' + reg + ']').forEach(el => { el.textContent = el.getAttribute('data-r-' + reg); });
     showToast(reg === 'adventure' ? 'Adventure register on — quests, trials, boss fights. Same ranks, same standards.'
                                   : 'Pro Kitchen register on — tickets, exams, the brigade. Same ranks, same standards.');
   }));
@@ -771,7 +776,7 @@
 
   /* ---------- mission pick ---------- */
   document.querySelectorAll('.ticket.pick').forEach(tk => {
-    const pick = () => showToast('Order in: ' + tk.dataset.dish + '. Shopping list sent to Dad — $12 or less, any market. Heard!');
+    const pick = () => showToast('Order in: ' + tk.dataset.dish + '. Shopping list sent to Dad — about ' + (tk.dataset.price || '$10') + ' at any market. Heard!');
     tk.addEventListener('click', pick);
     tk.addEventListener('keydown', e => { if (e.key === 'Enter') pick(); });
   });
@@ -824,7 +829,7 @@
       if (timerId) { stopTimer(); box.classList.remove('hot'); tstart.textContent = 'Start timer'; return; }
       timeLeft = STEPS[idx].timer; box.classList.add('hot'); tstart.textContent = 'Pause';
       timerId = setInterval(() => { timeLeft--; tt.textContent = fmt(Math.max(timeLeft, 0));
-        if (timeLeft <= 0) { stopTimer(); box.classList.remove('hot'); tt.textContent = 'DONE'; showToast('Time. Big toss, then press it flat again.'); } }, 1000);
+        if (timeLeft <= 0) { stopTimer(); box.classList.remove('hot'); tt.textContent = 'DONE'; tstart.textContent = 'Start timer'; showToast('Time. Big toss, then press it flat again.'); } }, 1000);
     });
   }
 
@@ -842,9 +847,9 @@
         <div class="verdict stamp-in" style="--i:3"><div class="v-who">LEO (7)</div><div class="v-fav">"More egg pieces please"</div><div class="v-next"><b>Next time:</b> four eggs. Heard.</div></div>
       </div>
       <div class="heatearn fiber stamp-in" style="--i:4">
-        <div class="bigstamp"><svg width="84" height="84" viewBox="0 0 100 100"><g filter="url(#inkbleed)" fill="none" stroke="#C7302B"><circle cx="50" cy="50" r="46" stroke-width="3.5"/><circle cx="50" cy="50" r="33" stroke-width="1.5"/><text x="50" y="56" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="14" fill="#C7302B" stroke="none">SERVED</text></g></svg></div>
+        <div class="bigstamp stamp-in" style="--i:6; --r:-8deg"><svg width="84" height="84" viewBox="0 0 100 100"><g filter="url(#inkbleed)" fill="none" stroke="#C7302B"><circle cx="50" cy="50" r="46" stroke-width="3.5"/><circle cx="50" cy="50" r="33" stroke-width="1.5"/><text x="50" y="56" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="14" fill="#C7302B" stroke="none">SERVED</text></g></svg></div>
         <div class="h-row"><span>Service #14 · Grandma Yu's Egg Fried Rice</span><span class="h-amt">+180 HEAT</span></div>
-        <div class="h-row"><span>Repertoire: Egg Fried Rice → GOLD (family cookbook)</span><span class="h-amt">+40</span></div>
+        <div class="h-row"><span>Repertoire: Egg Fried Rice → BRONZE (first cook)</span><span class="h-amt">+40</span></div>
         <div class="h-row"><span>Technique lit: the wok crackle</span><span class="h-amt">+20</span></div>
         <div class="h-row"><span>Line Cook exam</span><span class="h-amt">1 service away</span></div>
       </div>
