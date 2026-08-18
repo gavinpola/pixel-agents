@@ -30,6 +30,10 @@ Three concepts were built and torn down **today**, each by adversarial synthetic
 
 **Final:** the cooking school with the first real credential for cooking, gamified under one law — **nothing is earned in the app**. Every point, patch, and unlock certifies a dish that fed a real family.
 
+## The accessibility pillar (added late morning, per your note)
+
+**One standard, every kitchen.** Families tell Sage about their kitchen **once** — staples, cuisine, equipment, budget, reading level — and the curriculum morphs around it: **Zero-Shop missions** cookable tonight from what's already stocked (rice, beans, and masa are a curriculum; nobody buys salmon to learn to sear), skill milestones instantiated onto the family's own food (knife skills on scallions or plátanos — same exam bar), read-aloud visual-first Cook Mode for any reader, and no-oven/hot-plate tracks all the way to Line Cook. The spine and exams stay universal — that's what keeps the credential real — and it's the accessibility story no content library can copy. (Never a weekly fridge inventory — that was the hidden-chore trap the red team killed.)
+
 ## Numbers for the room
 
 - **Problem:** 96% of parents call cooking essential; 33% ever cook with kids weekly. Home ec survives in ~25% of high schools. 56% of Gen Alpha watch food content; 46% have tried cooking from it. Tweens: 5h33m/day of screens.

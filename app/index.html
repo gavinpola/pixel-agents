@@ -461,7 +461,7 @@
     <section class="view" id="view-board">
       <div class="board-head">
         <div>
-          <span class="kicker">Three open at your rank · Sage picked them for your kitchen</span>
+          <span class="kicker">Three open at your rank · composed from your family's food · one is always Zero-Shop</span>
           <h2 class="stamp-in" data-r-adventure="Choose your quest" data-r-pro="Pick your ticket">Pick your ticket</h2>
         </div>
         <span class="tape t3 small">COMMIS LEVEL · SEASON: AUTUMN KITCHEN</span>
@@ -483,12 +483,13 @@
           <p class="t-note" style="margin-top:10px;">New ingredient on the board: tomatillo.</p>
           <div class="barcode"></div>
         </div>
-        <div class="ticket pick fiber stamp-in" style="--i:2" role="button" tabindex="0" data-dish="Tomato Soup and Inside-Out Grilled Cheese" data-price="$8">
+        <div class="ticket pick fiber stamp-in" style="--i:2" role="button" tabindex="0" data-dish="Tomato Soup and Inside-Out Grilled Cheese" data-price="$0">
+          <div class="locktape" style="top:auto; bottom:7%;"><span class="tape sage" style="font-size:11px; width:100%;">ZERO-SHOP — ALL FROM YOUR PANTRY</span></div>
           <div class="t-top">ORDER 0029</div>
           <div class="t-dish">Tomato Soup &amp; Inside-Out Grilled Cheese</div>
           <hr class="t-rule">
-          <div class="t-cols"><span><b>40 MIN</b></span><span><b>~$8</b></span><span>HEAT ▲▲</span></div>
-          <p class="t-note" style="margin-top:10px;">A re-cook silvers your pan-toast card.</p>
+          <div class="t-cols"><span><b>40 MIN</b></span><span><b>$0 — STOCKED</b></span><span>HEAT ▲▲</span></div>
+          <p class="t-note" style="margin-top:10px;">Built from what's already in your kitchen. A re-cook silvers your pan-toast card.</p>
           <div class="barcode"></div>
         </div>
       </div>
@@ -633,6 +634,16 @@
         </div>
 
         <div class="pcard stamp-in" style="--i:4">
+          <h3>Your Kitchen Profile</h3>
+          <p style="font-size:13px; color:var(--ink-soft); margin-bottom:10px;">Told to Sage once, at signup — never a weekly inventory. The whole curriculum morphs around it. Update anytime.</p>
+          <div class="ledger-line"><b>Staples:</b> rice · eggs · soy sauce · tortillas · frozen veg · pasta</div>
+          <div class="ledger-line"><b>Your food:</b> Chinese-American · taco night · Sunday soup</div>
+          <div class="ledger-line"><b>Equipment:</b> wok, oven, no stand mixer — missions never assume gear you don't have</div>
+          <div class="ledger-line"><b>Budget ceiling:</b> $12/mission · <b>Allergy:</b> peanut (hard filter, never AI judgment)</div>
+          <div class="ledger-line"><b>Reader:</b> independent — Sage matches step language to your kid, with read-aloud one tap away</div>
+        </div>
+
+        <div class="pcard stamp-in" style="--i:5">
           <h3>The fine print, plainly</h3>
           <div class="ledger-line"><b>The recipes are human.</b> Every step, temp, and time is from Dara Yu's verified curriculum. Sage — the guide — picks and paces; it never invents a cooking step. Allergy filters are hard rules, not AI judgment.</div>
           <div class="ledger-line"><b>Your data:</b> photos shared only by you; nothing sold, nothing trains outside models; delete anytime.</div>
@@ -653,6 +664,7 @@
 <div id="cookmode" role="dialog" aria-modal="true" aria-label="Cook Mode">
   <div class="cm-bar steel">
     <button class="cm-exit" id="cmExit">✕ Hold the order</button>
+    <button class="cm-exit" id="cmVoice" aria-pressed="false" title="Sage reads each step aloud"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px;"><path d="M4 9 L4 15 L8 15 L14 20 L14 4 L8 9 Z" fill="currentColor"/><path d="M17 9 C 19 10.5 19 13.5 17 15 M 19 6.5 C 22.5 9 22.5 15 19 17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Read aloud</button>
     <div class="cm-segs" id="cmSegs" aria-hidden="true"></div>
     <span class="cm-dish">Grandma Yu's Egg Fried Rice</span>
   </div>
@@ -776,7 +788,7 @@
 
   /* ---------- mission pick ---------- */
   document.querySelectorAll('.ticket.pick').forEach(tk => {
-    const pick = () => showToast('Order in: ' + tk.dataset.dish + '. Shopping list sent to Dad — about ' + (tk.dataset.price || '$10') + ' at any market. Heard!');
+    const pick = () => showToast(tk.dataset.price === '$0' ? 'Order in: ' + tk.dataset.dish + '. Zero-Shop — everything is already in the kitchen. Heard!' : 'Order in: ' + tk.dataset.dish + '. Shopping list sent to Dad — about ' + (tk.dataset.price || '$10') + ' at any market. Heard!');
     tk.addEventListener('click', pick);
     tk.addEventListener('keydown', e => { if (e.key === 'Enter') pick(); });
   });
@@ -864,6 +876,12 @@
   const closeCook = () => { stopTimer(); cm.classList.remove('open'); document.documentElement.style.overflow = ''; };
   document.getElementById('startCook').addEventListener('click', openCook);
   document.getElementById('cmExit').addEventListener('click', closeCook);
+  const voiceBtn = document.getElementById('cmVoice');
+  voiceBtn.addEventListener('click', () => {
+    const on = voiceBtn.getAttribute('aria-pressed') !== 'true';
+    voiceBtn.setAttribute('aria-pressed', String(on));
+    showToast(on ? 'Sage reads every step aloud — hands stay in the dough, eyes stay on the pan.' : 'Read-aloud off.');
+  });
   btnNext.addEventListener('click', () => {
     if (idx >= STEPS.length) { closeCook(); showToast('Week 14 in the book. 1,480 Heat — the Line Cook exam is one service away.'); return; }
     idx === STEPS.length - 1 ? renderPass() : (idx++, renderStep());
