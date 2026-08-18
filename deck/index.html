@@ -1,0 +1,448 @@
+<title>Chef Mode Pitch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:ital,wght@0,400..700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --paper: #FAF8F3; --eggwhite: #FFFFFF; --card: #FFFFFF; --ticket: #FFFDF6;
+    --ink: #191D2B; --ink-soft: #5B6072; --ink-faint: #8B90A3;
+    --line: #E8E4D9; --line-soft: #F0EDE4;
+    --cobalt: #2B4BD8; --cobalt-deep: #1F37A6; --cobalt-wash: #EDF0FD;
+    --yolk: #F7B32B; --yolk-wash: #FDF3DC;
+    --flame: #E8551F; --flame-wash: #FCEAE2;
+    --herb: #35875C; --herb-wash: #E8F3EC;
+    --shadow: 0 1px 2px rgba(25,29,43,.05), 0 8px 24px rgba(25,29,43,.07);
+    --on-accent: #FFFFFF;
+  }
+  :root:not([data-theme="light"]) { color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #12141F; --eggwhite: #F4F1E8; --card: #1B1E2E; --ticket: #20233396;
+      --ink: #F1EEE5; --ink-soft: #A9ADBF; --ink-faint: #767B90;
+      --line: #2B2F45; --line-soft: #232639;
+      --cobalt: #7A8FFF; --cobalt-deep: #A5B3FF; --cobalt-wash: #232A4E;
+      --yolk: #FFC23D; --yolk-wash: #34301E;
+      --flame: #FF7B47; --flame-wash: #3A2418;
+      --herb: #5FBE8A; --herb-wash: #1D3229;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.4);
+      --on-accent: #12141F;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #12141F; --eggwhite: #F4F1E8; --card: #1B1E2E; --ticket: #20233396;
+    --ink: #F1EEE5; --ink-soft: #A9ADBF; --ink-faint: #767B90;
+    --line: #2B2F45; --line-soft: #232639;
+    --cobalt: #7A8FFF; --cobalt-deep: #A5B3FF; --cobalt-wash: #232A4E;
+    --yolk: #FFC23D; --yolk-wash: #34301E;
+    --flame: #FF7B47; --flame-wash: #3A2418;
+    --herb: #5FBE8A; --herb-wash: #1D3229;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.4);
+    --on-accent: #12141F;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink);
+    font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1,h2,h3 { font-family: "Bricolage Grotesque", "Instrument Sans", sans-serif; text-wrap: balance; line-height: 1.08; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  section.slide {
+    min-height: 100vh; min-height: 100svh; scroll-snap-align: start;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 72px clamp(24px, 7vw, 110px);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .slidenum { position: absolute; top: 28px; right: clamp(24px, 7vw, 110px);
+    font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink-faint); letter-spacing: .12em; }
+  .brandtag { position: absolute; top: 26px; left: clamp(24px, 7vw, 110px);
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 14px; letter-spacing: .02em;
+    display: inline-flex; align-items: center; gap: 1px; }
+  .egg { display: inline-block; border-radius: 50%; border: 2.5px solid var(--ink);
+    background: radial-gradient(circle at 50% 52%, var(--yolk) 0 43%, var(--eggwhite) 46% 100%); }
+  .brandtag .egg { width: 12px; height: 12px; transform: translateY(1px); margin: 0 .5px; }
+
+  .kicker { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--cobalt); margin-bottom: 22px; }
+  .slide h2 { font-size: clamp(30px, 4.6vw, 54px); font-weight: 800; max-width: 22ch; }
+  .slide p.support { font-size: clamp(16px, 1.5vw, 19px); color: var(--ink-soft); max-width: 58ch; margin-top: 18px; }
+  .slide p.support b, .slide li b { color: var(--ink); }
+  .foot { position: absolute; bottom: 24px; left: clamp(24px, 7vw, 110px); right: clamp(24px, 7vw, 110px);
+    font-size: 12px; color: var(--ink-faint); }
+
+  /* cover */
+  .cover { text-align: left; }
+  .coverline { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .wordmark-xl { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+    font-size: clamp(46px, 9vw, 110px); letter-spacing: .01em; display: inline-flex; align-items: center; line-height: 1; }
+  .wordmark-xl .egg { width: .62em; height: .62em; border-width: .06em; margin: 0 .02em; transform: translateY(.04em); }
+  .cover .tagline { font-size: clamp(20px, 2.6vw, 30px); font-weight: 500; margin-top: 26px; max-width: 30ch;
+    font-family: "Bricolage Grotesque", sans-serif; }
+  .cover .byline { margin-top: 30px; color: var(--ink-soft); font-size: 15.5px; }
+  .cover .byline b { color: var(--ink); }
+
+  /* stat rows */
+  .statrow { display: grid; gap: 26px; margin-top: 40px; }
+  @media (min-width: 760px) { .statrow { grid-template-columns: repeat(3, 1fr); } }
+  .stat .n { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(40px, 5.6vw, 68px);
+    line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat .n.accent { color: var(--cobalt); }
+  .stat .n.hot { color: var(--flame); }
+  .stat .d { font-size: 14.5px; color: var(--ink-soft); margin-top: 10px; max-width: 30ch; }
+
+  /* big quote slide */
+  .bigquote { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+    font-size: clamp(30px, 5vw, 58px); line-height: 1.12; max-width: 22ch; }
+  .bigquote em { font-style: normal; color: var(--cobalt); }
+
+  /* loop diagram */
+  .loop { display: grid; gap: 14px; margin-top: 40px; counter-reset: step; }
+  @media (min-width: 860px) { .loop { grid-template-columns: repeat(4, 1fr); } }
+  .loopstep { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px;
+    box-shadow: var(--shadow); position: relative; }
+  .loopstep::before { counter-increment: step; content: counter(step, decimal-leading-zero);
+    font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink-faint); letter-spacing: .12em; }
+  .loopstep h3 { font-size: 19px; font-weight: 800; margin-top: 8px; }
+  .loopstep p { font-size: 14px; color: var(--ink-soft); margin-top: 7px; }
+  .loopstep .where { display: inline-block; margin-top: 12px; font-size: 11.5px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase; font-family: "IBM Plex Mono", monospace;
+    padding: 3px 9px; border-radius: 999px; }
+  .where.screen { background: var(--cobalt-wash); color: var(--cobalt); }
+  .where.kitchen { background: var(--flame-wash); color: var(--flame); }
+  .where.table { background: var(--herb-wash); color: var(--herb); }
+  .where.mail { background: var(--yolk-wash); color: var(--ink); }
+
+  /* ranks */
+  .rankline { display: flex; gap: clamp(10px, 2vw, 22px); margin-top: 44px; flex-wrap: wrap; align-items: flex-end; }
+  .rank { text-align: center; flex: 1; min-width: 96px; }
+  .rank .patch { margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center;
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+    border: 3px solid var(--line); color: var(--ink-faint); background: var(--card); }
+  .rank:nth-child(1) .patch { width: 52px; height: 52px; font-size: 14px; }
+  .rank:nth-child(2) .patch { width: 62px; height: 62px; font-size: 15px; }
+  .rank:nth-child(3) .patch { width: 72px; height: 72px; font-size: 16px; }
+  .rank:nth-child(4) .patch { width: 82px; height: 82px; font-size: 17px; }
+  .rank:nth-child(5) .patch { width: 94px; height: 94px; font-size: 18px; }
+  .rank.lit .patch { border-color: var(--yolk); background: var(--yolk-wash); color: var(--ink);
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--yolk); }
+  .rank .rname { font-weight: 700; font-size: 14px; }
+  .rank .rsub { font-size: 12px; color: var(--ink-faint); margin-top: 2px; }
+
+  /* graveyard table */
+  table.grave { width: 100%; border-collapse: collapse; margin-top: 36px; font-size: 15px; }
+  table.grave th { text-align: left; font-family: "IBM Plex Mono", monospace; font-size: 11.5px;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600;
+    padding: 0 18px 12px 0; border-bottom: 1.5px solid var(--line); }
+  table.grave td { padding: 13px 18px 13px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  table.grave td:first-child { font-weight: 700; white-space: nowrap; }
+  table.grave td.dead { color: var(--flame); font-weight: 600; }
+  table.grave td.note { color: var(--ink-soft); font-size: 14px; }
+  .tablewrap { overflow-x: auto; }
+
+  /* market bars */
+  .bars { display: grid; gap: 18px; margin-top: 44px; max-width: 760px; }
+  .bar .b-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .bar .b-name { font-weight: 700; font-size: 15px; }
+  .bar .b-name span { color: var(--ink-faint); font-weight: 400; font-size: 13.5px; }
+  .bar .b-val { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .bar .b-track { height: 16px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+  .bar .b-track i { display: block; height: 100%; border-radius: 999px; }
+  .bar.tam i { width: 100%; background: var(--line); }
+  .bar.sam i { width: 34%; background: var(--cobalt); }
+  .bar.som i { width: 7%; background: var(--yolk); }
+
+  /* two-col list slides */
+  .cols { display: grid; gap: 34px; margin-top: 38px; }
+  @media (min-width: 860px) { .cols { grid-template-columns: 1fr 1fr; } }
+  ul.tight { list-style: none; padding: 0; display: grid; gap: 14px; }
+  ul.tight li { padding-left: 26px; position: relative; font-size: 16px; color: var(--ink-soft); }
+  ul.tight li::before { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px;
+    border-radius: 3px; background: var(--cobalt); }
+  ul.tight.hot li::before { background: var(--flame); }
+  ul.tight.gold li::before { background: var(--yolk); }
+
+  /* model slide */
+  .pricecard { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px;
+    box-shadow: var(--shadow); }
+  .pricecard .price { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 46px; }
+  .pricecard .price span { font-size: 17px; font-weight: 500; color: var(--ink-soft); }
+  .pricecard ul { margin-top: 14px; }
+
+  /* team */
+  .teamgrid { display: grid; gap: 20px; margin-top: 40px; }
+  @media (min-width: 800px) { .teamgrid { grid-template-columns: 1fr 1fr; } }
+  .founder { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; box-shadow: var(--shadow); }
+  .founder .avatar { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 22px;
+    background: var(--cobalt-wash); color: var(--cobalt); margin-bottom: 16px; }
+  .founder:last-child .avatar { background: var(--yolk-wash); color: var(--ink); }
+  .founder h3 { font-size: 21px; font-weight: 800; }
+  .founder .role { font-size: 13px; font-family: "IBM Plex Mono", monospace; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--ink-faint); margin-top: 3px; }
+  .founder p { font-size: 14.5px; color: var(--ink-soft); margin-top: 12px; }
+  .founder p b { color: var(--ink); }
+
+  /* ticket accent on cover */
+  .cover-ticket { position: absolute; right: clamp(20px, 6vw, 90px); bottom: 12vh;
+    width: 235px; transform: rotate(4deg); display: none; }
+  @media (min-width: 1000px) { .cover-ticket { display: block; } }
+  .cover-ticket .tk { background: var(--ticket); border: 1px solid var(--line); border-radius: 4px;
+    box-shadow: var(--shadow); font-family: "IBM Plex Mono", monospace; padding: 18px; font-size: 12px; color: var(--ink-soft); }
+  .cover-ticket .tk .dish { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 18px;
+    color: var(--ink); margin: 8px 0 4px; }
+  .cover-ticket .tk hr { border: none; border-top: 1.5px dashed var(--line); margin: 9px 0; }
+
+  /* nav dots */
+  .dots { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); display: grid; gap: 9px; z-index: 50; }
+  .dots a { width: 8px; height: 8px; border-radius: 50%; background: var(--line); display: block; }
+  .dots a:hover { background: var(--ink-faint); }
+  @media (max-width: 700px) { .dots { display: none; } }
+
+  .kbdhint { position: fixed; bottom: 16px; right: 18px; font-family: "IBM Plex Mono", monospace;
+    font-size: 11px; color: var(--ink-faint); z-index: 50; }
+  @media (max-width: 700px) { .kbdhint { display: none; } }
+</style>
+
+<nav class="dots" aria-label="Slides">
+  <a href="#s1" aria-label="Cover"></a><a href="#s2" aria-label="Problem"></a><a href="#s3" aria-label="Insight"></a>
+  <a href="#s4" aria-label="Product"></a><a href="#s5" aria-label="Design law"></a><a href="#s6" aria-label="Belt system"></a>
+  <a href="#s7" aria-label="Competition"></a><a href="#s8" aria-label="Why now"></a><a href="#s9" aria-label="Market"></a>
+  <a href="#s10" aria-label="Model"></a><a href="#s11" aria-label="Growth"></a><a href="#s12" aria-label="Team"></a>
+  <a href="#s13" aria-label="Ask"></a>
+</nav>
+<div class="kbdhint">↑ ↓ to navigate</div>
+
+<!-- 1 · COVER -->
+<section class="slide cover" id="s1">
+  <div class="slidenum mono">01 / 13</div>
+  <div>
+    <div class="wordmark-xl">CHEF&nbsp;M<span class="egg" aria-hidden="true"></span>DE</div>
+    <p class="tagline">One night a week, the kitchen is theirs.</p>
+    <p class="byline"><b>Dara Yu</b> — youngest MasterChef champion in US history &nbsp;·&nbsp; <b>Gavin Pola</b> — Applied AI &amp; GTM, Mill<br>Pre-seed · August 2026</p>
+  </div>
+  <div class="cover-ticket" aria-hidden="true">
+    <div class="tk">
+      <div>CHEF MODE · ORDER 0027</div>
+      <hr>
+      <div class="dish">Grandma Yu's Egg Fried Rice</div>
+      <div>THU 7:00 PM · FEEDS 4</div>
+      <hr>
+      <div>CHEF: MAYA, AGE 10 🔥 WK 7</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · PROBLEM -->
+<section class="slide" id="s2">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">02 / 13</div>
+  <p class="kicker">The problem</p>
+  <h2>Every parent believes it. Nobody can transmit it.</h2>
+  <div class="statrow">
+    <div class="stat"><div class="n accent">96% → 33%</div><div class="d">of parents say cooking is an essential skill for their kids — but only a third ever cook with them weekly</div></div>
+    <div class="stat"><div class="n">25%</div><div class="d">of US high schools still offer home ec. The institution that taught this skill is gone</div></div>
+    <div class="stat"><div class="n hot">5h 33m</div><div class="d">a day of entertainment screens for kids 8–12 — and 86% of parents say managing it is a daily battle</div></div>
+  </div>
+  <p class="support">A generation of kids watches cooking videos five feet from a kitchen they've never been trusted to run.</p>
+  <div class="foot">Ben's Beginners survey; NPR/Salon on FCS decline; Common Sense Census; Pew Oct 2025</div>
+</section>
+
+<!-- 3 · INSIGHT -->
+<section class="slide" id="s3">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">03 / 13</div>
+  <p class="kicker">The insight</p>
+  <p class="bigquote">"Get my kid into cooking" has no deadline. <em>Dinner has seven a week.</em></p>
+  <p class="support">So we don't sell an aspiration — we install a ritual: <b>the kid cooks one family dinner, every week.</b> Scheduled like soccer practice, real like nothing else on a screen. The whole product exists to make that one night succeed.</p>
+</section>
+
+<!-- 4 · PRODUCT -->
+<section class="slide" id="s4">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">04 / 13</div>
+  <p class="kicker">The product · V1 is a website</p>
+  <h2>A weekly loop that ends at the family table</h2>
+  <div class="loop">
+    <div class="loopstep"><h3>Pick the mission</h3><p>Three order tickets at your rank. Pick one — the shopping list lands on a parent's phone.</p><span class="where screen">Screen · 5 min</span></div>
+    <div class="loopstep"><h3>Cook Night</h3><p>Cook Mode: one step at a time, technique video at the exact step it's needed, adult-check pauses at hot moments.</p><span class="where kitchen">Kitchen · 90 min</span></div>
+    <div class="loopstep"><h3>The Pass</h3><p>Plate photo, family taste scores, XP and skill credit. Grandma's phone lights up.</p><span class="where table">Table · 2 min</span></div>
+    <div class="loopstep"><h3>Rank up</h3><p>Skills bank toward rank exams — cook a menu solo, family attests. Pass, and your patch ships that morning.</p><span class="where mail">Mailbox</span></div>
+  </div>
+  <p class="support">Curriculum by Dara: ~60 missions at launch, each teaching named, testable skills — knife, heat, taste, timing, plate.</p>
+</section>
+
+<!-- 5 · DESIGN LAW -->
+<section class="slide" id="s5">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">05 / 13</div>
+  <p class="kicker">The design law</p>
+  <p class="bigquote">The screen is the map. <em>The kitchen is the game.</em></p>
+  <p class="support">Every screen minute sets up or debriefs a real kitchen session — 20 minutes of planning buys 90 minutes of knives, heat, and a family at the table. Chef Mode is the rare kids' subscription whose success <b>reduces</b> screen time. Parents don't tolerate it; they brag about it.</p>
+</section>
+
+<!-- 6 · BELT SYSTEM -->
+<section class="slide" id="s6">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">06 / 13</div>
+  <p class="kicker">The retention engine</p>
+  <h2>The belt system for cooking — finally</h2>
+  <p class="support">Families pay martial arts $100–150+/month for <b>years</b>, because belts turn practice into visible, ceremonial, earned progression. Kitchens already have a rank ladder — the brigade — and nobody has ever used it. Rank exams are real dinners cooked solo; every rank-up ships an embroidered patch. A kid halfway to Sous Chef doesn't churn.</p>
+  <div class="rankline">
+    <div class="rank lit"><div class="patch">C</div><div class="rname">Commis</div><div class="rsub">week 1</div></div>
+    <div class="rank lit"><div class="patch">LC</div><div class="rname">Line Cook</div><div class="rsub">two dishes, solo</div></div>
+    <div class="rank"><div class="patch">SC</div><div class="rname">Sous Chef</div><div class="rsub">runs the timing</div></div>
+    <div class="rank"><div class="patch">CD</div><div class="rname">Chef de Cuisine</div><div class="rsub">writes the menu</div></div>
+    <div class="rank"><div class="patch">EC</div><div class="rname">Executive Chef</div><div class="rsub">teaches it forward</div></div>
+  </div>
+</section>
+
+<!-- 7 · COMPETITION -->
+<section class="slide" id="s7">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">07 / 13</div>
+  <p class="kicker">Competition</p>
+  <h2>Everyone died on a hill we don't have to climb</h2>
+  <div class="tablewrap">
+  <table class="grave">
+    <tr><th>The hill</th><th>Who tried</th><th>What happened</th><th>Chef Mode</th></tr>
+    <tr><td>Shipping food</td><td class="note">Chef'd, Yumble, Foodstirs ($30M+ combined raised)</td><td class="dead">All dead</td><td class="note">We write the shopping list; the family already shops</td></tr>
+    <tr><td>Monthly boxes</td><td class="note">Raddish (~$9M ceiling, quiet 2025 exit), KiwiCo Yummy Crate, ATK's box</td><td class="dead">Plateaued or killed</td><td class="note">Physical goods ship only on achievement — a patch is a trophy, not inventory</td></tr>
+    <tr><td>Storefronts</td><td class="note">Young Chefs Academy 100+ → 26 units; Little Kitchen Academy closures</td><td class="dead">Shrinking</td><td class="note">We use the 30M kitchens families already own</td></tr>
+    <tr><td>Spectator content</td><td class="note">27M-sub creators, MasterClass, ChefClub's billions of views</td><td class="dead">Zero skill transfer</td><td class="note">Content is our funnel, never our product</td></tr>
+  </table>
+  </div>
+  <p class="support">The white space, verbatim from our landscape research: <b>"nobody owns a multi-year skill journey with credentialing"</b> for ages 8–14 — no Duolingo of real cooking exists.</p>
+</section>
+
+<!-- 8 · WHY NOW -->
+<section class="slide" id="s8">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">08 / 13</div>
+  <p class="kicker">Why now</p>
+  <h2>Five clocks striking at once</h2>
+  <div class="cols">
+    <ul class="tight">
+      <li><b>Peak chef-as-hero culture</b> for this age group: The Bear, kid-chef creators at 27M subs, Feastables at $250M — all spectator, none participatory</li>
+      <li><b>Screen-time backlash became policy</b> — 86% of parents actively managing it, phone bans spreading; parents are shopping for off-screen structure</li>
+      <li><b>Home ec is extinct</b> and 2025's federal cuts (FoodCorps −40%) mean schools will buy, not build, when they come back</li>
+    </ul>
+    <ul class="tight gold">
+      <li><b>AI made "adapts to your journey" cheap</b> — personalized curriculum and pacing is now a thin layer, not a moonshot</li>
+      <li><b>The category just cleared</b> — Raddish sold, KiwiCo exited cooking, ~zero VC entered kids-cooking software in 2023–26, while demand data peaks</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9 · MARKET -->
+<section class="slide" id="s9">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">09 / 13</div>
+  <p class="kicker">Market</p>
+  <h2>A quiet corner of a $25B wallet</h2>
+  <div class="bars">
+    <div class="bar tam"><div class="b-label"><span class="b-name">TAM <span>· US kids' enrichment spend</span></span><span class="b-val">$25–30B</span></div><div class="b-track"><i></i></div></div>
+    <div class="bar sam"><div class="b-label"><span class="b-name">SAM <span>· ~8M food-engaged households × $300/yr</span></span><span class="b-val">$2.4B</span></div><div class="b-track"><i></i></div></div>
+    <div class="bar som"><div class="b-label"><span class="b-name">SOM <span>· 1–3% capture, year 5</span></span><span class="b-val">$24–72M ARR</span></div><div class="b-track"><i></i></div></div>
+  </div>
+  <p class="support">Benchmarks bracket the path: Raddish ~$9M (boxes, no software) · KiwiCo ~$100M+ (kit ceiling) · Duolingo $1.04B (what owning a life skill looks like). Schools, teens aging up, and international are all upside beyond SOM.</p>
+  <div class="foot">Census 2024 · LendingTree 2024 · Aspen Institute 2025 · Duolingo FY2025 · full arithmetic in the research memo</div>
+</section>
+
+<!-- 10 · MODEL -->
+<section class="slide" id="s10">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">10 / 13</div>
+  <p class="kicker">Business model</p>
+  <h2>Ship the ceremony, not the groceries</h2>
+  <div class="cols">
+    <div class="pricecard">
+      <div class="price">$24<span> /mo per family</span></div>
+      <ul class="tight" style="margin-top:16px;">
+        <li>Siblings included — a sibling is streak insurance, not a seat</li>
+        <li>Signup kit in first payment: apron, real kid-scaled knife, patch board — and a $59 grandparent gift SKU</li>
+        <li>Patches at ~$3 COGS, priceless on an apron</li>
+      </ul>
+    </div>
+    <div>
+      <ul class="tight">
+        <li><b>Software margins</b> in a category priced for boxes — squarely inside the validated $18.50–28/mo band</li>
+        <li><b>Cheaper than the takeout it replaces</b> — one kid-cooked dinner a week pays the subscription in groceries vs. delivery</li>
+        <li><b>V2:</b> live Service Nights with Dara &amp; guest chefs, city chapters, partner-restaurant patch ceremonies</li>
+        <li><b>V3:</b> schools license the curriculum (evidence-rated — the DreamBox playbook), ESA/voucher channels</li>
+        <li><b>Never:</b> ads, kid-targeted purchases, perishables</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · GROWTH -->
+<section class="slide" id="s11">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">11 / 13</div>
+  <p class="kicker">Growth</p>
+  <h2>The product runs on pride — the only sin that compounds</h2>
+  <p class="support">Every consumer product monetizes one of the seven sins. Ours is <b>pride</b>, twice over: a kid's pride of real mastery, and a parent's pride broadcast. Every week ends with a built-in demo day — a plated dinner and a photo grandparents demand and parents can't help posting. Pride is the one sin that grows with genuine skill, so engagement and honest value point the same direction. That's the difference between Duolingo and a slot machine.</p>
+  <div class="statrow">
+    <div class="stat"><div class="n accent">52×</div><div class="d">share-worthy pride artifacts per family per year — one plate photo every week, patches on top</div></div>
+    <div class="stat"><div class="n">2nd buyer</div><div class="d">grandparents: the gift SKU and the weekly plate photo make them acquirers, not just admirers</div></div>
+    <div class="stat"><div class="n">46%</div><div class="d">of Gen Alpha have already tried cooking something they watched — the spectator layer is our funnel, via Dara + creator partnerships</div></div>
+  </div>
+</section>
+
+<!-- 12 · TEAM -->
+<section class="slide" id="s12">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">12 / 13</div>
+  <p class="kicker">Team</p>
+  <h2>We met on MasterChef Junior, Season 1</h2>
+  <p class="support">2013: two kids on a cooking show for children. 2026: the system that does for every family what those kitchens did for us.</p>
+  <div class="teamgrid">
+    <div class="founder">
+      <div class="avatar">DY</div>
+      <h3>Dara Yu</h3>
+      <div class="role">Co-founder · Chief Chef &amp; Curriculum</div>
+      <p><b>Youngest MasterChef champion in US history</b> (S12, 2022) and MasterChef Junior S1 runner-up. CIA grad (high honors). Working culinary educator — Gourmandise School instructor, CIA scholarship founder, Food For Yu. The only person alive who's been the kid, the champion, and the teacher.</p>
+    </div>
+    <div class="founder">
+      <div class="avatar">GP</div>
+      <h3>Gavin Pola</h3>
+      <div class="role">Co-founder · Product &amp; Growth</div>
+      <p>MasterChef Junior S1 contestant. UCLA Mathematical Economics. Founded Gryphon Ventures; now <b>Applied AI &amp; GTM at Mill</b> — the food-tech company from Nest co-founder Matt Rogers. Builds consumer product the Build way, inside the lineage that wrote the book.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · ASK -->
+<section class="slide" id="s13">
+  <div class="brandtag">CHEF M<span class="egg"></span>DE</div>
+  <div class="slidenum mono">13 / 13</div>
+  <p class="kicker">The ask</p>
+  <h2>Pre-seed to put 500 LA families on the line</h2>
+  <div class="cols">
+    <ul class="tight">
+      <li><b>Months 0–9:</b> V1 website — 60 missions, Cook Mode, brigade ranks, patches. Paid beta seeded from Dara's LA teaching &amp; pop-up community</li>
+      <li><b>Months 9–24:</b> adaptive missions, live Service Nights, city chapters, gifting, creator curriculum collabs</li>
+    </ul>
+    <ul class="tight gold">
+      <li><b>Pre-registered kill criteria</b> — ≥40% of trial families complete 3 cook nights in month one; ≥25% of rank-ups organically shared; ≥60% month-6 retention. We measure dinners, not app opens</li>
+      <li><b>The metric we report:</b> family dinners cooked by kids. Our engagement number is the customer's outcome</li>
+    </ul>
+  </div>
+  <p class="support" style="margin-top:34px;"><span class="mono" style="font-size:13px; letter-spacing:.1em;">CHEF MODE · gavinpola@gmail.com · @chefdarayu</span></p>
+</section>
+
+<script>
+  const slides = [...document.querySelectorAll('section.slide')];
+  document.addEventListener('keydown', e => {
+    if (!['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)) return;
+    e.preventDefault();
+    const y = window.scrollY;
+    let cur = 0;
+    slides.forEach((s, i) => { if (s.offsetTop <= y + window.innerHeight / 2) cur = i; });
+    const next = (e.key === 'ArrowUp' || e.key === 'PageUp') ? Math.max(cur - 1, 0) : Math.min(cur + 1, slides.length - 1);
+    slides[next].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+</script>

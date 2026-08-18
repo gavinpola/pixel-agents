@@ -1,0 +1,912 @@
+<title>Chef Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:ital,wght@0,400..700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --paper: #FAF8F3; --eggwhite: #FFFFFF;
+    --card: #FFFFFF;
+    --ticket: #FFFDF6;
+    --ink: #191D2B;
+    --ink-soft: #5B6072;
+    --ink-faint: #8B90A3;
+    --line: #E8E4D9;
+    --line-soft: #F0EDE4;
+    --cobalt: #2B4BD8;
+    --cobalt-deep: #1F37A6;
+    --cobalt-wash: #EDF0FD;
+    --yolk: #F7B32B;
+    --yolk-wash: #FDF3DC;
+    --flame: #E8551F;
+    --flame-wash: #FCEAE2;
+    --herb: #35875C;
+    --herb-wash: #E8F3EC;
+    --shadow: 0 1px 2px rgba(25,29,43,.05), 0 6px 18px rgba(25,29,43,.06);
+    --shadow-lift: 0 2px 4px rgba(25,29,43,.08), 0 14px 34px rgba(25,29,43,.12);
+    --on-accent: #FFFFFF;
+    --plate: #F4F1E9;
+  }
+  :root:not([data-theme="light"]) { color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #12141F; --eggwhite: #F4F1E8;
+      --card: #1B1E2E;
+      --ticket: #20233396;
+      --ink: #F1EEE5;
+      --ink-soft: #A9ADBF;
+      --ink-faint: #767B90;
+      --line: #2B2F45;
+      --line-soft: #232639;
+      --cobalt: #7A8FFF;
+      --cobalt-deep: #A5B3FF;
+      --cobalt-wash: #232A4E;
+      --yolk: #FFC23D;
+      --yolk-wash: #34301E;
+      --flame: #FF7B47;
+      --flame-wash: #3A2418;
+      --herb: #5FBE8A;
+      --herb-wash: #1D3229;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+      --shadow-lift: 0 2px 4px rgba(0,0,0,.4), 0 14px 34px rgba(0,0,0,.5);
+      --on-accent: #12141F;
+      --plate: #2A2E42;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #12141F; --eggwhite: #F4F1E8;
+    --card: #1B1E2E;
+    --ticket: #20233396;
+    --ink: #F1EEE5;
+    --ink-soft: #A9ADBF;
+    --ink-faint: #767B90;
+    --line: #2B2F45;
+    --line-soft: #232639;
+    --cobalt: #7A8FFF;
+    --cobalt-deep: #A5B3FF;
+    --cobalt-wash: #232A4E;
+    --yolk: #FFC23D;
+    --yolk-wash: #34301E;
+    --flame: #FF7B47;
+    --flame-wash: #3A2418;
+    --herb: #5FBE8A;
+    --herb-wash: #1D3229;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.35);
+    --shadow-lift: 0 2px 4px rgba(0,0,0,.4), 0 14px 34px rgba(0,0,0,.5);
+    --on-accent: #12141F;
+    --plate: #2A2E42;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,h4 { font-family: "Bricolage Grotesque", "Instrument Sans", sans-serif; text-wrap: balance; line-height: 1.12; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; border-radius: 4px; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  /* ---------- shell ---------- */
+  .shell { max-width: 1060px; margin: 0 auto; padding: 0 20px 96px; }
+  header.appbar {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 0 14px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--paper); z-index: 40;
+  }
+  .wordmark {
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 21px;
+    letter-spacing: .02em; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;
+  }
+  .wordmark .egg {
+    display: inline-block; width: 17px; height: 17px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 52%, var(--yolk) 0 43%, var(--eggwhite) 46% 100%);
+    border: 2.5px solid var(--ink); margin: 0 1px; transform: translateY(1.5px);
+  }
+  nav.tabs { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; }
+  nav.tabs button {
+    padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 14.5px;
+    color: var(--ink-soft); white-space: nowrap;
+  }
+  nav.tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  nav.tabs button:hover:not([aria-selected="true"]) { background: var(--line-soft); }
+  .statusbits { display: flex; align-items: center; gap: 10px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600;
+    padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+  }
+  .chip.streak { color: var(--flame); border-color: transparent; background: var(--flame-wash); }
+  .flameglyph { display: inline-block; width: 11px; height: 14px; background: var(--flame);
+    clip-path: polygon(50% 0, 88% 44%, 72% 46%, 96% 78%, 62% 74%, 68% 100%, 32% 100%, 38% 74%, 4% 78%, 28% 46%, 12% 44%); }
+
+  main { padding-top: 26px; }
+  .view { display: none; }
+  .view.active { display: block; animation: rise .28s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .view.active, .step-card, .modal-card { animation: none !important; } * { transition: none !important; } }
+
+  .eyebrow { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-faint); }
+  .pagehead { margin-bottom: 22px; }
+  .pagehead h1 { font-size: clamp(28px, 4.5vw, 40px); font-weight: 800; margin-top: 6px; }
+  .pagehead p.lede { color: var(--ink-soft); max-width: 56ch; margin-top: 8px; }
+
+  .grid { display: grid; gap: 18px; }
+  @media (min-width: 800px) { .grid.cols-32 { grid-template-columns: 1.55fr 1fr; align-items: start; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+  .card .pad { padding: 22px; }
+
+  /* ---------- order ticket ---------- */
+  .ticket {
+    background: var(--ticket); border: 1px solid var(--line); border-radius: 4px;
+    box-shadow: var(--shadow); position: relative; font-family: "IBM Plex Mono", monospace;
+  }
+  .ticket::before, .ticket::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 8px;
+    background-image: radial-gradient(circle at 5px 4px, var(--paper) 4px, transparent 4.5px);
+    background-size: 16px 8px; background-position: 2px 0;
+  }
+  .ticket::before { top: -1px; }
+  .ticket::after { bottom: -1px; transform: scaleY(-1); }
+  .ticket .t-inner { padding: 26px 24px 30px; }
+  .t-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--ink-soft);
+    text-transform: uppercase; letter-spacing: .08em; }
+  .t-rule { border: none; border-top: 1.5px dashed var(--line); margin: 13px 0; }
+  .t-dish { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(24px, 3.4vw, 32px); font-weight: 800;
+    line-height: 1.1; margin: 2px 0 4px; }
+  .t-sub { font-size: 13.5px; color: var(--ink-soft); }
+  .t-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; margin-top: 12px; color: var(--ink-soft); }
+  .t-meta b { color: var(--ink); font-weight: 600; }
+  .skilltag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px; background: var(--cobalt-wash); color: var(--cobalt-deep);
+    font-family: "Instrument Sans", sans-serif; }
+  :root[data-theme="dark"] .skilltag { color: var(--cobalt); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .skilltag { color: var(--cobalt); } }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-weight: 700; font-size: 15.5px; padding: 13px 22px; border-radius: 12px;
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    font-family: "Instrument Sans", sans-serif;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--cobalt); color: var(--on-accent); box-shadow: var(--shadow); }
+  .btn-primary:hover { box-shadow: var(--shadow-lift); }
+  .btn-ghost { border: 1.5px solid var(--line); color: var(--ink); background: var(--card); }
+  .btn-ghost:hover { background: var(--line-soft); }
+  .btn-yolk { background: var(--yolk); color: #191D2B; }
+  .btn-block { width: 100%; }
+
+  /* ---------- home ---------- */
+  .greet h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 800; }
+  .greet .sub { color: var(--ink-soft); margin-top: 6px; }
+  .cooknight { display: flex; align-items: center; gap: 10px; margin: 18px 0 20px; flex-wrap: wrap; }
+  .daypill { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--ink-faint); }
+  .daypill.on { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 600; }
+
+  .prog-wrap { margin-top: 4px; }
+  .prog-label { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--ink-soft); margin-bottom: 7px; }
+  .prog-label b { color: var(--ink); }
+  .prog { height: 10px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+  .prog > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cobalt), var(--yolk)); }
+
+  .sidecard h3 { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+  .checkrow { display: flex; align-items: center; gap: 11px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 15px; }
+  .checkrow:last-child { border-bottom: none; }
+  .cbox { width: 21px; height: 21px; border-radius: 7px; border: 2px solid var(--line); flex: none;
+    display: grid; place-items: center; transition: all .15s ease; }
+  .checkrow[data-done="1"] .cbox { background: var(--herb); border-color: var(--herb); }
+  .checkrow[data-done="1"] .cbox::after { content: "✓"; color: #fff; font-size: 13px; font-weight: 800; }
+  .checkrow[data-done="1"] span { color: var(--ink-faint); text-decoration: line-through; }
+  .checkrow { cursor: pointer; user-select: none; }
+
+  .weekline { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px; margin-top: 14px; }
+  .weekcell { text-align: center; padding: 12px 6px 10px; border-radius: 12px; border: 1px solid var(--line-soft); }
+  .weekcell .wnum { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--ink-faint); letter-spacing: .1em; }
+  .weekcell .wglyph { font-size: 20px; line-height: 1; margin: 6px 0 2px; }
+  .weekcell.done { background: var(--flame-wash); border-color: transparent; }
+  .weekcell.now { border: 1.5px dashed var(--cobalt); }
+  .weekcell .wdish { font-size: 11.5px; color: var(--ink-soft); }
+
+  /* ---------- missions ---------- */
+  .missiongrid { display: grid; gap: 18px; }
+  @media (min-width: 760px) { .missiongrid { grid-template-columns: repeat(3, 1fr); } }
+  .ticket.pickable { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+  .ticket.pickable:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: var(--shadow-lift); }
+  .ticket.locked { opacity: .55; }
+  .locknote { font-size: 12px; color: var(--ink-faint); display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+  .difficulty { color: var(--flame); letter-spacing: 2px; font-size: 13px; }
+
+  /* ---------- skills ---------- */
+  .rankladder { display: grid; gap: 0; }
+  .rankrow { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--line-soft); }
+  .rankrow:last-child { border-bottom: none; }
+  .patch {
+    width: 58px; height: 58px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 15px;
+    border: 3px solid var(--line); color: var(--ink-faint); background: var(--card); position: relative;
+  }
+  .patch.earned { border-color: var(--yolk); background: var(--yolk-wash); color: var(--ink);
+    box-shadow: 0 0 0 3px var(--card), 0 0 0 4.5px var(--yolk); }
+  .patch.current { border-color: var(--cobalt); color: var(--cobalt-deep); background: var(--cobalt-wash); }
+  .rankrow h4 { font-size: 17px; font-weight: 800; }
+  .rankrow .rdesc { font-size: 14px; color: var(--ink-soft); margin-top: 2px; }
+  .ranknow-tag { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--cobalt); font-family: "IBM Plex Mono", monospace; }
+
+  .skillfam { padding: 16px 0; border-bottom: 1px solid var(--line-soft); }
+  .skillfam:last-child { border-bottom: none; }
+  .skillfam .sf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .skillfam h4 { font-size: 16px; font-weight: 700; }
+  .pips { display: flex; gap: 5px; }
+  .pip { width: 26px; height: 8px; border-radius: 999px; background: var(--line-soft); }
+  .pip.full { background: var(--cobalt); }
+  .pip.half { background: linear-gradient(90deg, var(--cobalt) 50%, var(--line-soft) 50%); }
+  .skillfam .sf-note { font-size: 13.5px; color: var(--ink-soft); margin-top: 6px; }
+
+  .examcard { border: 1.5px dashed var(--cobalt); background: var(--cobalt-wash); border-radius: 16px; padding: 20px 22px; }
+  .examcard h3 { font-size: 18px; font-weight: 800; }
+  .examcard p { font-size: 14.5px; color: var(--ink-soft); margin-top: 6px; max-width: 58ch; }
+
+  /* ---------- the line (feed) ---------- */
+  .feedgrid { display: grid; gap: 18px; }
+  @media (min-width: 760px) { .feedgrid { grid-template-columns: repeat(3, 1fr); } }
+  .platecard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    box-shadow: var(--shadow); }
+  .plate-photo { aspect-ratio: 4 / 3; display: grid; place-items: center; position: relative; }
+  .plate-photo .dish-disc { width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--plate);
+    box-shadow: inset 0 0 0 7px rgba(25,29,43,.06), 0 10px 24px rgba(25,29,43,.14); display: grid; place-items: center; }
+  .dish-art { width: 68%; aspect-ratio: 1; border-radius: 50%; }
+  .platecard .p-meta { padding: 14px 16px 16px; }
+  .platecard .p-title { font-weight: 700; font-size: 15.5px; }
+  .platecard .p-sub { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+  .scorepips { display: flex; gap: 3px; margin-top: 9px; }
+  .scorepips i { width: 14px; height: 14px; border-radius: 4px; background: var(--line-soft); }
+  .scorepips i.on { background: var(--yolk); }
+  .servicecard { margin-top: 26px; }
+  .service-row { display: flex; align-items: center; gap: 13px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-size: 15px; }
+  .service-row:last-child { border-bottom: none; }
+  .minipatch { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 12px;
+    background: var(--yolk-wash); border: 2px solid var(--yolk); }
+
+  /* ---------- parents ---------- */
+  .parentgrid { display: grid; gap: 18px; }
+  @media (min-width: 800px) { .parentgrid { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .aisle { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-faint); margin: 14px 0 4px; }
+  .aisle:first-child { margin-top: 0; }
+  .setrow { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 0;
+    border-bottom: 1px solid var(--line-soft); }
+  .setrow:last-child { border-bottom: none; }
+  .setrow .s-name { font-weight: 600; font-size: 15px; }
+  .setrow .s-desc { font-size: 13px; color: var(--ink-soft); margin-top: 1px; max-width: 40ch; }
+  .lvl { display: flex; gap: 4px; }
+  .lvl button { padding: 6px 11px; border: 1.5px solid var(--line); border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .lvl button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .reportstat { display: flex; align-items: baseline; gap: 8px; }
+  .reportstat .big { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 34px;
+    font-variant-numeric: tabular-nums; }
+  .reportstat .cap { font-size: 13.5px; color: var(--ink-soft); }
+  .reportrow { padding: 12px 0; border-bottom: 1px solid var(--line-soft); font-size: 14.5px; color: var(--ink-soft); }
+  .reportrow b { color: var(--ink); }
+  .reportrow:last-child { border-bottom: none; }
+
+  /* ---------- cook mode ---------- */
+  #cookmode { position: fixed; inset: 0; background: var(--paper); z-index: 100; display: none; flex-direction: column; }
+  #cookmode.open { display: flex; }
+  .cm-bar { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .cm-bar .cm-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cm-exit { color: var(--ink-soft); font-weight: 600; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+  .cm-exit:hover { background: var(--line-soft); }
+  .cm-segments { display: flex; gap: 4px; flex: 1; min-width: 60px; }
+  .cm-segments i { height: 6px; border-radius: 999px; background: var(--line-soft); flex: 1; }
+  .cm-segments i.done { background: var(--cobalt); }
+  .cm-segments i.now { background: var(--yolk); }
+  .cm-body { flex: 1; overflow-y: auto; display: flex; padding: 28px 20px; }
+  .cm-body > div { margin: auto; width: 100%; display: flex; justify-content: center; }
+  .step-card { max-width: 620px; width: 100%; animation: rise .25s ease both; }
+  .step-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .stepnum { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: .12em; color: var(--ink-faint); }
+  .step-card h2 { font-size: clamp(26px, 4.4vw, 38px); font-weight: 800; line-height: 1.14; }
+  .step-card .step-detail { font-size: 17px; color: var(--ink-soft); margin-top: 12px; max-width: 58ch; }
+  .callout { margin-top: 18px; border-radius: 14px; padding: 15px 17px; font-size: 14.5px; display: flex; gap: 11px; align-items: flex-start; }
+  .callout b { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    font-family: "IBM Plex Mono", monospace; margin-bottom: 3px; }
+  .callout.tip { background: var(--cobalt-wash); }
+  .callout.tip b { color: var(--cobalt); }
+  .callout.safety { background: var(--flame-wash); }
+  .callout.safety b { color: var(--flame); }
+  .timerbox { margin-top: 20px; border: 1.5px solid var(--line); border-radius: 14px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 16px; background: var(--card); flex-wrap: wrap; }
+  .timerbox .t-time { font-family: "IBM Plex Mono", monospace; font-size: 34px; font-weight: 600;
+    font-variant-numeric: tabular-nums; min-width: 108px; }
+  .timerbox.running .t-time { color: var(--flame); }
+  .cm-foot { display: flex; gap: 12px; padding: 16px 20px 22px; border-top: 1px solid var(--line);
+    max-width: 660px; width: 100%; margin: 0 auto; }
+  .cm-foot .btn { flex: 1; padding: 16px 22px; font-size: 17px; }
+
+  /* ---------- the pass ---------- */
+  .pass-wrap { max-width: 620px; width: 100%; text-align: center; }
+  .pass-wrap h2 { font-size: clamp(28px, 5vw, 40px); font-weight: 800; }
+  .pass-wrap .pass-sub { color: var(--ink-soft); margin-top: 8px; }
+  .bigplate { width: min(240px, 56vw); aspect-ratio: 1; border-radius: 50%; background: var(--plate); margin: 26px auto 6px;
+    box-shadow: inset 0 0 0 10px rgba(25,29,43,.06), 0 18px 40px rgba(25,29,43,.16); display: grid; place-items: center; }
+  .raters { display: grid; gap: 10px; margin: 22px 0 4px; text-align: left; }
+  .rater { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 16px; }
+  .rater .r-name { font-weight: 600; width: 72px; flex: none; }
+  .stars { display: flex; gap: 6px; }
+  .stars button { width: 30px; height: 30px; border-radius: 9px; background: var(--line-soft); font-size: 15px;
+    display: grid; place-items: center; color: transparent; transition: background .12s ease; }
+  .stars button.on { background: var(--yolk); color: #191D2B; }
+  .xp-summary { margin-top: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; text-align: left; }
+  .xp-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 15px; border-bottom: 1px solid var(--line-soft); }
+  .xp-row:last-child { border-bottom: none; }
+  .xp-row .xp-amt { font-family: "IBM Plex Mono", monospace; font-weight: 600; color: var(--herb); }
+
+  /* ---------- toast + modal ---------- */
+  #toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--paper); padding: 12px 20px; border-radius: 12px; font-weight: 600;
+    font-size: 14.5px; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 200; box-shadow: var(--shadow-lift); }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer.demo-note { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--ink-faint); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+</style>
+
+<div class="shell">
+  <header class="appbar">
+    <span class="wordmark">CHEF M<span class="egg" aria-hidden="true"></span>DE</span>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" aria-selected="true" data-view="home">Tonight</button>
+      <button role="tab" aria-selected="false" data-view="missions">Missions</button>
+      <button role="tab" aria-selected="false" data-view="skills">Skills</button>
+      <button role="tab" aria-selected="false" data-view="line">The Line</button>
+      <button role="tab" aria-selected="false" data-view="parents">Parents</button>
+    </nav>
+    <div class="statusbits">
+      <span class="chip streak" title="Consecutive weeks with a cooked family dinner"><span class="flameglyph" aria-hidden="true"></span> 6 weeks</span>
+      <span class="chip">Commis</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ TONIGHT ============ -->
+    <section class="view active" id="view-home" role="tabpanel">
+      <div class="greet">
+        <p class="eyebrow">Week 7 on the line</p>
+        <h1>Yes, Chef Maya.</h1>
+        <p class="sub">Thursday is your night. The family's counting on you — table of three, one order in.</p>
+      </div>
+      <div class="cooknight" aria-label="This week">
+        <span class="daypill">SUN</span><span class="daypill">MON</span><span class="daypill">TUE</span>
+        <span class="daypill">WED</span><span class="daypill on">THU · COOK NIGHT</span>
+        <span class="daypill">FRI</span><span class="daypill">SAT</span>
+      </div>
+
+      <div class="grid cols-32">
+        <div>
+          <div class="ticket" aria-label="This week's mission ticket">
+            <div class="t-inner">
+              <div class="t-row"><span>Chef Mode · Order 0027</span><span>Thu 7:00 PM</span></div>
+              <hr class="t-rule">
+              <div class="t-sub">This week's mission</div>
+              <div class="t-dish">Grandma Yu's Egg Fried Rice</div>
+              <div class="t-sub">Day-old rice, soft scrambled egg, scallions two ways. A Dara family recipe.</div>
+              <div class="t-meta">
+                <span><b>40 min</b> cook</span>
+                <span><b>Feeds 4</b></span>
+                <span class="difficulty" aria-label="Difficulty 2 of 5">▲▲△△△</span>
+              </div>
+              <hr class="t-rule">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <span class="skilltag">Knife · scallion slice</span>
+                <span class="skilltag">Heat · wok crackle</span>
+                <span class="skilltag">Taste · season &amp; adjust</span>
+              </div>
+              <hr class="t-rule">
+              <button class="btn btn-primary btn-block" id="startCook">Start Cook Mode</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="pad">
+              <div class="prog-wrap">
+                <div class="prog-label"><span><b>Commis → Line Cook</b></span><span>620 / 900 XP</span></div>
+                <div class="prog"><i style="width:69%"></i></div>
+                <p style="font-size:13.5px; color:var(--ink-soft); margin-top:10px;">
+                  2 more missions and you can book your <b style="color:var(--ink)">Line Cook exam</b> — a two-dish dinner, cooked solo.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card sidecard">
+            <div class="pad">
+              <h3>Before Thursday</h3>
+              <div class="checkrow" data-done="1" role="button" tabindex="0"><span class="cbox"></span><span>Pick this week's mission</span></div>
+              <div class="checkrow" data-done="1" role="button" tabindex="0"><span class="cbox"></span><span>Shopping list sent to Dad's phone</span></div>
+              <div class="checkrow" data-done="0" role="button" tabindex="0"><span class="cbox"></span><span>Watch: the wok crackle (90 sec)</span></div>
+              <div class="checkrow" data-done="0" role="button" tabindex="0"><span class="cbox"></span><span>Find day-old rice in the fridge</span></div>
+            </div>
+          </div>
+
+          <div class="card sidecard" style="margin-top:18px;">
+            <div class="pad">
+              <h3>Your last six services</h3>
+              <div class="weekline">
+                <div class="weekcell done"><div class="wnum">WK 1</div><div class="wglyph">🔥</div><div class="wdish">Eggs on toast</div></div>
+                <div class="weekcell done"><div class="wnum">WK 2</div><div class="wglyph">🔥</div><div class="wdish">Quesadillas</div></div>
+                <div class="weekcell done"><div class="wnum">WK 3</div><div class="wglyph">🔥</div><div class="wdish">Pesto pasta</div></div>
+                <div class="weekcell done"><div class="wnum">WK 4</div><div class="wglyph">🔥</div><div class="wdish">Sheet-pan fajitas</div></div>
+                <div class="weekcell done"><div class="wnum">WK 5</div><div class="wglyph">🔥</div><div class="wdish">Smash burgers</div></div>
+                <div class="weekcell done"><div class="wnum">WK 6</div><div class="wglyph">🔥</div><div class="wdish">Ramen night</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MISSIONS ============ -->
+    <section class="view" id="view-missions" role="tabpanel">
+      <div class="pagehead">
+        <p class="eyebrow">Mission board · Commis level</p>
+        <h1>Pick your next order</h1>
+        <p class="lede">Three tickets are open at your rank. Every mission is one real family dinner — pick it, and the shopping list goes straight to your grown-up's phone.</p>
+      </div>
+      <div class="missiongrid">
+        <div class="ticket pickable" role="button" tabindex="0" data-dish="Grandma Yu's Egg Fried Rice">
+          <div class="t-inner">
+            <div class="t-row"><span>Order 0027</span><span>Open</span></div>
+            <hr class="t-rule">
+            <div class="t-dish" style="font-size:24px;">Grandma Yu's Egg Fried Rice</div>
+            <div class="t-meta"><span><b>40 min</b></span><span class="difficulty">▲▲△△△</span></div>
+            <hr class="t-rule">
+            <span class="skilltag">Knife</span> <span class="skilltag">Heat</span> <span class="skilltag">Taste</span>
+          </div>
+        </div>
+        <div class="ticket pickable" role="button" tabindex="0" data-dish="Crispy Chicken Tacos">
+          <div class="t-inner">
+            <div class="t-row"><span>Order 0028</span><span>Open</span></div>
+            <hr class="t-rule">
+            <div class="t-dish" style="font-size:24px;">Crispy Chicken Tacos, Lime Crema</div>
+            <div class="t-meta"><span><b>50 min</b></span><span class="difficulty">▲▲▲△△</span></div>
+            <hr class="t-rule">
+            <span class="skilltag">Pan-fry</span> <span class="skilltag">Timing</span> <span class="skilltag">Plate</span>
+          </div>
+        </div>
+        <div class="ticket pickable" role="button" tabindex="0" data-dish="Sunday Tomato Soup + Grilled Cheese">
+          <div class="t-inner">
+            <div class="t-row"><span>Order 0029</span><span>Open</span></div>
+            <hr class="t-rule">
+            <div class="t-dish" style="font-size:24px;">Tomato Soup &amp; Inside-Out Grilled Cheese</div>
+            <div class="t-meta"><span><b>45 min</b></span><span class="difficulty">▲▲△△△</span></div>
+            <hr class="t-rule">
+            <span class="skilltag">Blender</span> <span class="skilltag">Heat</span> <span class="skilltag">Taste</span>
+          </div>
+        </div>
+        <div class="ticket locked" aria-disabled="true">
+          <div class="t-inner">
+            <div class="t-row"><span>Order 0031</span><span>Locked</span></div>
+            <hr class="t-rule">
+            <div class="t-dish" style="font-size:24px;">Seared Salmon, Miso Butter Greens</div>
+            <div class="t-meta"><span><b>55 min</b></span><span class="difficulty">▲▲▲▲△</span></div>
+            <hr class="t-rule">
+            <div class="locknote">🔒 Unlocks at Line Cook — searing fish needs Heat III</div>
+          </div>
+        </div>
+        <div class="ticket locked" aria-disabled="true">
+          <div class="t-inner">
+            <div class="t-row"><span>Order 0032</span><span>Locked</span></div>
+            <hr class="t-rule">
+            <div class="t-dish" style="font-size:24px;">Hand-Rolled Dumpling Night</div>
+            <div class="t-meta"><span><b>90 min</b></span><span class="difficulty">▲▲▲▲△</span></div>
+            <hr class="t-rule">
+            <div class="locknote">🔒 Unlocks at Line Cook — a full-family service</div>
+          </div>
+        </div>
+        <div class="ticket locked" aria-disabled="true">
+          <div class="t-inner">
+            <div class="t-row"><span>Order 0040</span><span>Locked</span></div>
+            <hr class="t-rule">
+            <div class="t-dish" style="font-size:24px;">Steak Night: Cast Iron &amp; Pan Sauce</div>
+            <div class="t-meta"><span><b>60 min</b></span><span class="difficulty">▲▲▲▲▲</span></div>
+            <hr class="t-rule">
+            <div class="locknote">🔒 Unlocks at Sous Chef — the big leagues</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SKILLS ============ -->
+    <section class="view" id="view-skills" role="tabpanel">
+      <div class="pagehead">
+        <p class="eyebrow">The brigade</p>
+        <h1>Earn your patches</h1>
+        <p class="lede">Real kitchens run on ranks. So does Chef Mode. Pass a rank exam — a real dinner, cooked solo, with your grown-up as witness — and your embroidered patch arrives in the mail.</p>
+      </div>
+      <div class="grid cols-32">
+        <div class="card">
+          <div class="pad rankladder">
+            <div class="rankrow">
+              <div class="patch earned">C</div>
+              <div><h4>Commis</h4><div class="rdesc">You can hold a knife, control a pan, and feed your family a real dinner. Earned week 1 — patch on the apron.</div></div>
+            </div>
+            <div class="rankrow">
+              <div class="patch current">LC</div>
+              <div>
+                <span class="ranknow-tag">You are 69% here</span>
+                <h4>Line Cook</h4>
+                <div class="rdesc">Two dishes, one dinner, zero help. Sear, simmer, and season by taste. Exam: cook a two-dish menu solo while a grown-up watches (and eats).</div>
+              </div>
+            </div>
+            <div class="rankrow">
+              <div class="patch">SC</div>
+              <div><h4>Sous Chef</h4><div class="rdesc">You run the timing. Three components landing hot at the same moment, plus a knife test: dice an onion in under 90 seconds, fingers curled.</div></div>
+            </div>
+            <div class="rankrow">
+              <div class="patch">CD</div>
+              <div><h4>Chef de Cuisine</h4><div class="rdesc">You write the menu. Plan a three-course dinner for guests, budget the shop, cook the service. Grandparents make excellent judges.</div></div>
+            </div>
+            <div class="rankrow">
+              <div class="patch">EC</div>
+              <div><h4>Executive Chef</h4><div class="rdesc">You teach it forward. Coach a younger cook through their first service — because the last skill of a chef is making more chefs.</div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="pad">
+              <h3 style="font-size:17px; font-weight:700; margin-bottom:4px;">Skill tree</h3>
+              <div class="skillfam">
+                <div class="sf-head"><h4>🔪 Knife</h4><div class="pips"><i class="pip full"></i><i class="pip half"></i><i class="pip"></i><i class="pip"></i></div></div>
+                <div class="sf-note">Claw grip ✓ · Scallion slice ✓ · Onion dice — in progress</div>
+              </div>
+              <div class="skillfam">
+                <div class="sf-head"><h4>🔥 Heat</h4><div class="pips"><i class="pip full"></i><i class="pip full"></i><i class="pip"></i><i class="pip"></i></div></div>
+                <div class="sf-note">Pan control ✓ · The wok crackle ✓ · Searing — next</div>
+              </div>
+              <div class="skillfam">
+                <div class="sf-head"><h4>🥄 Taste</h4><div class="pips"><i class="pip full"></i><i class="pip half"></i><i class="pip"></i><i class="pip"></i></div></div>
+                <div class="sf-note">Salt in layers ✓ · Acid brightens — in progress</div>
+              </div>
+              <div class="skillfam">
+                <div class="sf-head"><h4>⏱ Timing</h4><div class="pips"><i class="pip full"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></div></div>
+                <div class="sf-note">Mise en place ✓ · Two pans at once — next</div>
+              </div>
+              <div class="skillfam">
+                <div class="sf-head"><h4>🍽 Plate</h4><div class="pips"><i class="pip half"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></div></div>
+                <div class="sf-note">The dome flip — in progress</div>
+              </div>
+            </div>
+          </div>
+          <div class="examcard" style="margin-top:18px;">
+            <p class="eyebrow" style="color:var(--cobalt);">Next up</p>
+            <h3>Line Cook Exam</h3>
+            <p>Cook a two-dish dinner completely solo. Your grown-up attests, your family eats, and your Line Cook patch ships the next morning.</p>
+            <button class="btn btn-ghost" style="margin-top:14px;" data-toast="Exam unlocks at 900 XP — two missions away. Heard!">Book my exam</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE LINE ============ -->
+    <section class="view" id="view-line" role="tabpanel">
+      <div class="pagehead">
+        <p class="eyebrow">Family feed</p>
+        <h1>The Line</h1>
+        <p class="lede">Every plate that left your kitchen, scored by the people who ate it. Grandma follows along from her phone.</p>
+      </div>
+      <div class="feedgrid">
+        <div class="platecard">
+          <div class="plate-photo" style="background:linear-gradient(160deg, var(--yolk-wash), var(--card));">
+            <div class="dish-disc"><div class="dish-art" style="background:
+              radial-gradient(circle at 38% 35%, #F7D154 0 12%, transparent 13%),
+              radial-gradient(circle at 62% 55%, #F7D154 0 10%, transparent 11%),
+              radial-gradient(circle at 50% 45%, #7FB069 0 6%, transparent 7%),
+              radial-gradient(circle at 30% 60%, #7FB069 0 5%, transparent 6%),
+              radial-gradient(circle at 68% 32%, #E0813C 0 6%, transparent 7%),
+              #EFD9A7;"></div></div>
+          </div>
+          <div class="p-meta">
+            <div class="p-title">Ramen Night — Week 6</div>
+            <div class="p-sub">Maya · soft egg landed perfectly</div>
+            <div class="scorepips" aria-label="Family score 9 of 10"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+          </div>
+        </div>
+        <div class="platecard">
+          <div class="plate-photo" style="background:linear-gradient(160deg, var(--flame-wash), var(--card));">
+            <div class="dish-disc"><div class="dish-art" style="background:
+              radial-gradient(circle at 50% 40%, #B5651D 0 34%, transparent 35%),
+              radial-gradient(circle at 50% 40%, #E8B04B 34% 42%, transparent 43%),
+              radial-gradient(circle at 40% 75%, #F2CC61 0 12%, transparent 13%),
+              radial-gradient(circle at 62% 78%, #F2CC61 0 12%, transparent 13%),
+              #F6E3B8;"></div></div>
+          </div>
+          <div class="p-meta">
+            <div class="p-title">Smash Burgers — Week 5</div>
+            <div class="p-sub">Maya · Dad asked for seconds</div>
+            <div class="scorepips" aria-label="Family score 10 of 10"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          </div>
+        </div>
+        <div class="platecard">
+          <div class="plate-photo" style="background:linear-gradient(160deg, var(--herb-wash), var(--card));">
+            <div class="dish-disc"><div class="dish-art" style="background:
+              radial-gradient(circle at 45% 45%, #5C8D4E 0 8%, transparent 9%),
+              radial-gradient(circle at 60% 60%, #5C8D4E 0 7%, transparent 8%),
+              radial-gradient(circle at 35% 62%, #FFFDF5 0 9%, transparent 10%),
+              radial-gradient(circle at 58% 35%, #FFFDF5 0 8%, transparent 9%),
+              #DCE8C8;"></div></div>
+          </div>
+          <div class="p-meta">
+            <div class="p-title">Pesto Pasta — Week 3</div>
+            <div class="p-sub">Maya · first time at the stove solo</div>
+            <div class="scorepips" aria-label="Family score 8 of 10"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card servicecard">
+        <div class="pad">
+          <p class="eyebrow">This week's Service · community</p>
+          <h3 style="font-size:19px; font-weight:800; margin:6px 0 10px;">Rank-ups on the line</h3>
+          <div class="service-row"><span class="minipatch">LC</span><span><b>Theo, 9</b> — Denver · made Line Cook with a two-pan pasta night</span></div>
+          <div class="service-row"><span class="minipatch">SC</span><span><b>Amara, 12</b> — Atlanta · Sous Chef! Dumplings, from wrapper to steamer</span></div>
+          <div class="service-row"><span class="minipatch">LC</span><span><b>Jonah, 10</b> — Portland · Line Cook, and his little sister took the taste-test</span></div>
+          <div class="service-row"><span class="minipatch">CD</span><span><b>Priya, 13</b> — Austin · Chef de Cuisine. Cooked a three-course dinner for six.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PARENTS ============ -->
+    <section class="view" id="view-parents" role="tabpanel">
+      <div class="pagehead">
+        <p class="eyebrow">Parent corner</p>
+        <h1>Your sous station</h1>
+        <p class="lede">You shop, you supervise, you eat. Maya runs the rest. Here's everything you need for Thursday.</p>
+      </div>
+      <div class="parentgrid">
+        <div class="card">
+          <div class="pad">
+            <h3 style="font-size:17px; font-weight:700; margin-bottom:10px;">Thursday's shopping list</h3>
+            <div class="aisle">Produce</div>
+            <div class="checkrow" data-done="1" role="button" tabindex="0"><span class="cbox"></span><span>Scallions, 1 bunch</span></div>
+            <div class="checkrow" data-done="0" role="button" tabindex="0"><span class="cbox"></span><span>Frozen peas &amp; carrots, 1 bag</span></div>
+            <div class="aisle">Dairy &amp; eggs</div>
+            <div class="checkrow" data-done="0" role="button" tabindex="0"><span class="cbox"></span><span>Eggs, half dozen</span></div>
+            <div class="aisle">Pantry</div>
+            <div class="checkrow" data-done="1" role="button" tabindex="0"><span class="cbox"></span><span>Soy sauce ✓ already home</span></div>
+            <div class="checkrow" data-done="1" role="button" tabindex="0"><span class="cbox"></span><span>Sesame oil ✓ already home</span></div>
+            <div class="checkrow" data-done="0" role="button" tabindex="0"><span class="cbox"></span><span>Jasmine rice (cook Wed night — fried rice wants day-old)</span></div>
+            <p style="font-size:13px; color:var(--ink-faint); margin-top:12px;">Estimated cost: <b style="color:var(--ink);">$11.40</b> · cheaper than the pizza it replaces.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="pad">
+              <h3 style="font-size:17px; font-weight:700; margin-bottom:6px;">Safety levels</h3>
+              <p style="font-size:13.5px; color:var(--ink-soft); margin-bottom:8px;">You set the ceiling. Missions only ever ask for what you've allowed.</p>
+              <div class="setrow">
+                <div><div class="s-name">Knife work</div><div class="s-desc">Which blades Maya can use, and whether you're beside her</div></div>
+                <div class="lvl" role="group" aria-label="Knife level">
+                  <button aria-pressed="false">Butter</button><button aria-pressed="true">Chef's, supervised</button><button aria-pressed="false">Solo</button>
+                </div>
+              </div>
+              <div class="setrow">
+                <div><div class="s-name">Stove &amp; oven</div><div class="s-desc">Open flame and hot pans</div></div>
+                <div class="lvl" role="group" aria-label="Stove level">
+                  <button aria-pressed="false">Watch only</button><button aria-pressed="true">Supervised</button><button aria-pressed="false">Solo</button>
+                </div>
+              </div>
+              <div class="setrow">
+                <div><div class="s-name">Adult-check steps</div><div class="s-desc">Cook Mode pauses and calls you over at hot-pan moments</div></div>
+                <div class="lvl"><button aria-pressed="true">On</button><button aria-pressed="false">Off</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="pad">
+              <h3 style="font-size:17px; font-weight:700; margin-bottom:12px;">Maya's report · 6 weeks in</h3>
+              <div class="reportstat"><span class="big">6</span><span class="cap">family dinners cooked, 6 weeks straight</span></div>
+              <div class="reportrow"><b>Skills:</b> claw grip mastered · pan control solid · seasoning by taste emerging</div>
+              <div class="reportrow"><b>At the table:</b> tried 9 new ingredients — including the mushrooms she "hates"</div>
+              <div class="reportrow"><b>Next:</b> Line Cook exam in ~2 weeks. You'll be the witness — we'll walk you through it.</div>
+              <div class="reportrow" style="color:var(--ink-faint); font-size:13px;">Family plan · $24/mo · siblings included · pause anytime</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="demo-note">
+    <span>Chef Mode — interactive product mockup. All data is illustrative.</span>
+    <span class="mono">v0.1 · web</span>
+  </footer>
+</div>
+
+<!-- ============ COOK MODE ============ -->
+<div id="cookmode" role="dialog" aria-modal="true" aria-label="Cook Mode">
+  <div class="cm-bar">
+    <button class="cm-exit" id="cmExit">✕ Exit</button>
+    <div class="cm-segments" id="cmSegs" aria-hidden="true"></div>
+    <div class="cm-title">Grandma Yu's Egg Fried Rice</div>
+  </div>
+  <div class="cm-body"><div id="cmStage"></div></div>
+  <div class="cm-foot">
+    <button class="btn btn-ghost" id="cmBack">Back</button>
+    <button class="btn btn-primary" id="cmNext">Heard! →</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+  // ---------- tabs ----------
+  const tabs = document.querySelectorAll('nav.tabs button');
+  const views = document.querySelectorAll('.view');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.setAttribute('aria-selected', x === t));
+    views.forEach(v => v.classList.toggle('active', v.id === 'view-' + t.dataset.view));
+    window.scrollTo({ top: 0 });
+  }));
+
+  // ---------- toast ----------
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+  document.querySelectorAll('[data-toast]').forEach(el =>
+    el.addEventListener('click', () => showToast(el.dataset.toast)));
+
+  // ---------- checklists ----------
+  document.querySelectorAll('.checkrow').forEach(row => {
+    const flip = () => { row.dataset.done = row.dataset.done === '1' ? '0' : '1'; };
+    row.addEventListener('click', flip);
+    row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  });
+
+  // ---------- mission pick ----------
+  document.querySelectorAll('.ticket.pickable').forEach(tk => {
+    const pick = () => showToast('Order in: ' + tk.dataset.dish + ' — shopping list sent to Dad. Heard!');
+    tk.addEventListener('click', pick);
+    tk.addEventListener('keydown', e => { if (e.key === 'Enter') pick(); });
+  });
+
+  // ---------- cook mode ----------
+  const STEPS = [
+    { k: 'Station check', h: 'Hands washed, apron on, hair back.', d: 'A chef starts clean. Clear the counter, lay out a cutting board, and put a damp towel under it so it can’t slide.', tag: 'Setup' },
+    { k: 'Mise en place', h: 'Get everything out before anything turns on.', d: '3 cups day-old rice · 3 eggs · 2 scallions · 1 cup frozen peas &amp; carrots · soy sauce · sesame oil · neutral oil · salt. Real kitchens call this mise en place — “everything in its place.”', tag: 'Timing', tip: { t: 'Chef’s move', d: 'Line ingredients up in the order you’ll use them, left to right. Future-you says thanks.' } },
+    { k: 'Knife work', h: 'Slice the scallions — whites in one pile, greens in another.', d: 'Thin coins, about the width of a pencil. Curl your fingertips under like a claw so your knuckles guide the blade.', tag: 'Knife', tip: { t: 'Technique · claw grip', d: 'The blade rests against flat knuckles and can’t reach fingertips. Slow is smooth, smooth is fast.' } },
+    { k: 'Prep', h: 'Crack the eggs into a bowl and beat them with a pinch of salt.', d: 'Crack on the counter, not the bowl’s edge — fewer shells. Beat until no streaks of white remain.', tag: 'Setup' },
+    { k: 'Prep', h: 'Break up the cold rice with wet hands.', d: 'Day-old rice clumps. Wet your hands and crumble the clumps apart so every grain can fry on its own. This is why fried rice wants yesterday’s rice — dry grains crisp, fresh ones steam.', tag: 'Texture' },
+    { k: 'Heat', h: 'Adult check: pan on medium-high, 1 tablespoon oil.', d: 'Call your grown-up over. Big pan or wok on medium-high for a full minute, then the oil goes in and shimmers.', tag: 'Heat', safety: { t: 'Hot pan — adult nearby', d: 'From here on, the pan stays hot. Handle turned in, towel dry — water and hot oil don’t mix.' } },
+    { k: 'Heat', h: 'Pour in the eggs. Scramble soft, then out.', d: 'They’ll puff at the edges right away. Push them gently around for about 30 seconds — stop while they still look a little glossy — then slide them onto a plate. They’ll finish cooking later.', tag: 'Heat' },
+    { k: 'Heat', h: 'One more spoon of oil. Scallion whites, peas and carrots — one minute.', d: 'The whites should sizzle the moment they land. Keep everything moving with your spatula.', tag: 'Heat' },
+    { k: 'The crackle', h: 'Rice in. Press it flat, let it sit, then toss.', d: 'Spread the rice across the pan and let it sit still for 30 seconds — listen. That crackle is the sound of grains toasting. Then toss and repeat.', tag: 'Heat', timer: 180, tip: { t: 'Technique · the wok crackle', d: 'Grandma Yu’s rule: you season with your ears. No crackle means the pan’s crowded or cool.' } },
+    { k: 'Season', h: 'Soy sauce around the edge of the pan — not on the rice.', d: 'About 2 tablespoons, poured onto the hot pan so it sizzles and toasts before it touches the rice. That’s where the deep flavor comes from.', tag: 'Taste' },
+    { k: 'Bring it home', h: 'Eggs back in, sesame oil, scallion greens. Big toss.', d: 'Break the eggs into bite-size pieces as you fold. One teaspoon of sesame oil at the end — it’s perfume, not fuel; heat kills it.', tag: 'Timing' },
+    { k: 'Taste', h: 'Take a bite. What’s missing?', d: 'Flat? A pinch of salt. Heavy? A tiny splash of rice vinegar brightens it. This one step — taste, adjust, taste again — is the whole difference between cooking and following instructions.', tag: 'Taste', tip: { t: 'Skill unlock · Season &amp; adjust', d: 'Nobody can teach your tongue but you. Trust it.' } },
+    { k: 'The pass', h: 'Plate it: pack a bowl, flip it onto the plate, lift.', d: 'A perfect dome, steam curling off it, scallion greens on top. Wipe the rim with a clean towel. Now call them to the table — dinner is served, chef.', tag: 'Plate' },
+  ];
+
+  const cm = document.getElementById('cookmode');
+  const stage = document.getElementById('cmStage');
+  const segs = document.getElementById('cmSegs');
+  const btnNext = document.getElementById('cmNext');
+  const btnBack = document.getElementById('cmBack');
+  let idx = 0, timerId = null, timeLeft = 0;
+
+  function fmt(s) { return String(Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); }
+  function stopTimer() { clearInterval(timerId); timerId = null; }
+
+  function renderSegs() {
+    segs.innerHTML = STEPS.map((_, i) =>
+      '<i class="' + (i < idx ? 'done' : i === idx ? 'now' : '') + '"></i>').join('');
+  }
+
+  function renderStep() {
+    stopTimer();
+    const s = STEPS[idx];
+    renderSegs();
+    let html = '<div class="step-card">' +
+      '<div class="step-kicker"><span class="stepnum">STEP ' + String(idx + 1).padStart(2, '0') + ' / ' + STEPS.length + '</span>' +
+      '<span class="skilltag">' + s.tag + '</span></div>' +
+      '<h2>' + s.h + '</h2>' +
+      '<p class="step-detail">' + s.d + '</p>';
+    if (s.tip) html += '<div class="callout tip"><div><b>' + s.tip.t + '</b>' + s.tip.d + '</div></div>';
+    if (s.safety) html += '<div class="callout safety"><div><b>' + s.safety.t + '</b>' + s.safety.d + '</div></div>';
+    if (s.timer) html += '<div class="timerbox" id="tbox"><span class="t-time" id="ttime">' + fmt(s.timer) + '</span>' +
+      '<button class="btn btn-yolk" id="tstart">Start timer</button>' +
+      '<span style="font-size:13.5px; color:var(--ink-soft); flex:1; min-width:140px;">Toss every 30 seconds when it beeps in your head.</span></div>';
+    html += '</div>';
+    stage.innerHTML = html;
+    btnBack.style.visibility = idx === 0 ? 'hidden' : 'visible';
+    btnNext.textContent = idx === STEPS.length - 1 ? 'Send it →' : 'Heard! →';
+
+    const tstart = document.getElementById('tstart');
+    if (tstart) tstart.addEventListener('click', () => {
+      const box = document.getElementById('tbox'), tt = document.getElementById('ttime');
+      if (timerId) { stopTimer(); box.classList.remove('running'); tstart.textContent = 'Start timer'; return; }
+      timeLeft = STEPS[idx].timer; box.classList.add('running'); tstart.textContent = 'Pause';
+      timerId = setInterval(() => {
+        timeLeft--; tt.textContent = fmt(Math.max(timeLeft, 0));
+        if (timeLeft <= 0) { stopTimer(); box.classList.remove('running'); tt.textContent = 'Done!'; showToast('Time! Give it a big toss.'); }
+      }, 1000);
+    });
+  }
+
+  function renderPass() {
+    stopTimer();
+    idx = STEPS.length; renderSegs();
+    segs.querySelectorAll('i').forEach(i => i.classList.add('done'));
+    stage.innerHTML =
+      '<div class="pass-wrap">' +
+      '<p class="eyebrow">Service complete · Week 7</p>' +
+      '<h2>Dinner is served, Chef Maya.</h2>' +
+      '<p class="pass-sub">Snap the plate for The Line, then hand out the scorecards.</p>' +
+      '<div class="bigplate"><div class="dish-art" style="width:66%;background:' +
+      'radial-gradient(circle at 38% 35%, #F7D154 0 12%, transparent 13%),' +
+      'radial-gradient(circle at 62% 55%, #F7D154 0 10%, transparent 11%),' +
+      'radial-gradient(circle at 50% 45%, #7FB069 0 6%, transparent 7%),' +
+      'radial-gradient(circle at 30% 60%, #7FB069 0 5%, transparent 6%),' +
+      'radial-gradient(circle at 68% 32%, #4E9B62 0 4%, transparent 5%),' +
+      '#EFD9A7;"></div></div>' +
+      '<button class="btn btn-ghost" data-toast="Plate saved to The Line. Grandma has been notified.">📷 Snap the plate</button>' +
+      '<div class="raters">' +
+      ['Dad', 'Mom', 'Leo'].map(n =>
+        '<div class="rater"><span class="r-name">' + n + '</span><div class="stars" data-rater="' + n + '">' +
+        [1,2,3,4,5].map(v => '<button data-v="' + v + '" aria-label="' + v + ' of 5">★</button>').join('') +
+        '</div></div>').join('') +
+      '</div>' +
+      '<div class="xp-summary">' +
+      '<div class="xp-row"><span>Mission complete · Grandma Yu’s Egg Fried Rice</span><span class="xp-amt">+120 XP</span></div>' +
+      '<div class="xp-row"><span>Skill up · Heat: the wok crackle</span><span class="xp-amt">+20 XP</span></div>' +
+      '<div class="xp-row"><span>Skill up · Taste: season &amp; adjust</span><span class="xp-amt">+20 XP</span></div>' +
+      '<div class="xp-row"><span>Streak · 7 weeks on the line</span><span class="xp-amt">🔥 kept</span></div>' +
+      '</div></div>';
+    btnBack.style.visibility = 'visible';
+    btnNext.textContent = 'Finish service';
+    stage.querySelectorAll('[data-toast]').forEach(el =>
+      el.addEventListener('click', () => showToast(el.dataset.toast)));
+    stage.querySelectorAll('.stars').forEach(group => {
+      group.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        const v = +b.dataset.v;
+        group.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.v <= v));
+        if (v === 5) showToast(group.dataset.rater + ' gave it five stars!');
+      });
+    });
+  }
+
+  function openCook() { cm.classList.add('open'); idx = 0; renderStep(); document.documentElement.style.overflow = 'hidden'; }
+  function closeCook() { stopTimer(); cm.classList.remove('open'); document.documentElement.style.overflow = ''; }
+
+  document.getElementById('startCook').addEventListener('click', openCook);
+  document.getElementById('cmExit').addEventListener('click', closeCook);
+  btnNext.addEventListener('click', () => {
+    if (idx >= STEPS.length) {
+      closeCook();
+      showToast('Week 7 in the books. 660 XP — Line Cook exam is close. 🔥');
+      return;
+    }
+    idx === STEPS.length - 1 ? renderPass() : (idx++, renderStep());
+  });
+  btnBack.addEventListener('click', () => { if (idx > 0) { idx = Math.min(idx - 1, STEPS.length - 1); renderStep(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cm.classList.contains('open')) closeCook(); });
+</script>
