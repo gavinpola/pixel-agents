@@ -1,18 +1,19 @@
 # Chef Mode
 
-**One night a week, the kitchen is theirs.**
+**Earn the kitchen.**
 
-A website-first platform where a kid (8–13) cooks one real family dinner every week — and climbs a real kitchen brigade (Commis → Line Cook → Sous Chef → Chef de Cuisine → Executive Chef) for doing it. The screen is the map; the kitchen is the game.
+Dara Yu's cooking school, in your kitchen. Kids 8–13 earn real ranks — a skill spine authored by the youngest MasterChef champion in US history, with failable human-verified exams and un-buyable physical unlocks. Pass the knife exam and a real chef's knife ships to your door. The graduation every kid trains toward: cook your family a full dinner, solo.
 
-By Dara Yu (youngest MasterChef champion in US history) and Gavin Pola — castmates on MasterChef Junior Season 1, 2013.
+By Dara Yu (CEO) and Gavin Pola (CTO) — castmates on MasterChef Junior Season 1, 2013.
 
 ## This repo
 
 | Path | What it is |
 |---|---|
-| `research/RESEARCH.md` | First-principles research: problem, persona, buyer, TAM/SAM/SOM, retention design, competitive graveyard, risks & kill criteria — framed by Tony Fadell's *Build* |
-| `deck/index.html` | The investor pitch deck (13 slides, themed in the app's visual system) |
-| `app/index.html` | Full interactive product mockup: Tonight, Missions, Skills, The Line, Parents, and Cook Mode walking a real recipe end-to-end |
+| `research/DECISIONS.md` | The working-day decision log — every pivot, panel result, and kill, timestamped |
+| `research/RESEARCH.md` | Final first-principles research: three concept iterations, seven adversarial panels, the idea ledger of everything killed, market/TAM, mechanics, risks & kill criteria — framed by Tony Fadell's *Build* |
+| `deck/index.html` | The pre-seed deck (14 slides, "The Pass" design system) |
+| `app/index.html` | Interactive product mockup: This Week, Mission Board, Brigade, Logbook, Parents, Cook Mode — plus the Adventure/Pro Kitchen register toggle |
 
 Both HTML files are self-contained (no build step) — open them in a browser.
 
