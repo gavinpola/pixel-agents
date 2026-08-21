@@ -1,0 +1,891 @@
+<title>Chef Mode</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Permanent+Marker&family=Instrument+Sans:ital,wght@0,400..700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  /* ============ TOKENS — light = day service, dark = night service ============ */
+  :root {
+    --ground: #F3EDDF;
+    --ground-2: #ECE4D1;
+    --chrome: #FBF7EC;
+    --ink: #16181F;
+    --ink-soft: #565B68;
+    --ink-faint: #8A8F9B;
+    --line: #DBD2BD;
+    --line-soft: #E7DFCC;
+    --sage: #3E7A54; --sage-deep: #2C5E3E; --sage-wash: #E3EBE2;
+    --tape: #1E45E0; --tape-deep: #14349F;
+    --flame: #E84A00; --flame-deep: #B93A00;
+    --yolk: #F5A800; --stamp: #C7302B;
+    --steel-hi: #DCE1E7; --steel-lo: #ADB5BF; --steel-ink: #1A1D24;
+    --glow: transparent;
+    --sh-card: 0 1px 1px rgba(22,24,31,.03), 0 2px 2px rgba(22,24,31,.03), 0 4px 8px rgba(22,24,31,.04), 0 12px 24px rgba(22,24,31,.05);
+    --sh-paper: 0 2px 0 rgba(22,24,31,.12), 0 12px 24px rgba(22,24,31,.10);
+    --sh-lift: 0 2px 2px rgba(22,24,31,.05), 0 8px 16px rgba(22,24,31,.07), 0 28px 48px rgba(22,24,31,.10);
+    /* paper artifacts are physical: constant across themes */
+    --paper: #FFFEF8; --paper-2: #F5EEDC; --paper-ink: #16181F; --paper-soft: #5A5F49;
+    --paper-line: #CDC3A9;
+  }
+  :root:not([data-theme="light"]) { color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #10141D; --ground-2: #0C1017; --chrome: #1A1F2B;
+      --ink: #EDE9DC; --ink-soft: #A7ACB9; --ink-faint: #6E7484;
+      --line: #2A3140; --line-soft: #222836;
+      --sage: #5E9E76; --sage-deep: #3C7050; --sage-wash: #1C2A22;
+      --tape: #3D62F0; --tape-deep: #2547C4;
+      --flame: #FF6A24; --flame-deep: #D14E0A;
+      --yolk: #FFBE2E; --stamp: #E0524C;
+      --steel-hi: #39414D; --steel-lo: #232A34; --steel-ink: #E6EAF0;
+      --ink-faint: #828899; --bronze: #C98B54; --silver: #9AA4B4; --goldt: #D9A62E;
+      --glow: rgba(255, 176, 84, .10);
+      --sh-card: 0 1px 1px rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.3), 0 12px 24px rgba(0,0,0,.35);
+      --sh-paper: 0 2px 0 rgba(0,0,0,.5), 0 14px 28px rgba(0,0,0,.45);
+      --sh-lift: 0 2px 2px rgba(0,0,0,.3), 0 10px 20px rgba(0,0,0,.4), 0 30px 50px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #10141D; --ground-2: #0C1017; --chrome: #1A1F2B;
+    --ink: #EDE9DC; --ink-soft: #A7ACB9; --ink-faint: #6E7484;
+    --line: #2A3140; --line-soft: #222836;
+    --sage: #5E9E76; --sage-deep: #3C7050; --sage-wash: #1C2A22;
+    --tape: #3D62F0; --tape-deep: #2547C4;
+    --flame: #FF6A24; --flame-deep: #D14E0A;
+    --yolk: #FFBE2E; --stamp: #E0524C;
+    --steel-hi: #39414D; --steel-lo: #232A34; --steel-ink: #E6EAF0;
+    --ink-faint: #828899; --bronze: #C98B54; --silver: #9AA4B4; --goldt: #D9A62E;
+    --glow: rgba(255, 176, 84, .10);
+    --sh-card: 0 1px 1px rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.3), 0 12px 24px rgba(0,0,0,.35);
+    --sh-paper: 0 2px 0 rgba(0,0,0,.5), 0 14px 28px rgba(0,0,0,.45);
+    --sh-lift: 0 2px 2px rgba(0,0,0,.3), 0 10px 20px rgba(0,0,0,.4), 0 30px 50px rgba(0,0,0,.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: linear-gradient(180deg, var(--ground), var(--ground-2));
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  body::after { content:""; position: fixed; inset: 0; pointer-events: none; z-index: 999; opacity: .05; mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  h1,h2,h3,h4 { font-family: "Bricolage Grotesque", sans-serif; line-height: 1.06; text-wrap: balance; letter-spacing: -0.015em; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  button:focus-visible, [tabindex]:focus-visible { outline: 2.5px solid var(--tape); outline-offset: 2px; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .marker { font-family: "Permanent Marker", cursive; }
+
+  /* ============ PRIMITIVES ============ */
+  .fiber { position: relative; }
+  .fiber::before { content:""; position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply; border-radius: inherit;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.11' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.55 0 0 0 0 0.5 0 0 0 0 0.4 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); }
+
+  .tape { display: inline-block; font-family: "Permanent Marker", cursive; color: #fff; font-size: 13.5px; padding: 6px 18px;
+    background-color: var(--tape); position: relative; letter-spacing: .05em; white-space: nowrap;
+    clip-path: polygon(2% 8%, 4% 0%, 97% 3%, 100% 14%, 98% 55%, 100% 90%, 96% 100%, 3% 97%, 0% 88%, 2% 45%);
+    box-shadow: 0 1px 0 rgba(0,0,0,.14);
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, transparent 2px 5px); }
+  .tape { transform: rotate(-1.4deg); }
+  .tape.t2 { transform: rotate(1.1deg); }
+  .tape.t3 { transform: rotate(-0.6deg); }
+  .tape.sage { background-color: var(--sage-deep); }
+  .tape.hot { background-color: var(--stamp); }
+  .tape.small { font-size: 11.5px; padding: 4px 13px; }
+
+  .press { font-weight: 700; font-size: 16.5px; color: #fff; background: var(--sage); padding: 14px 26px; border-radius: 13px;
+    box-shadow: 0 5px 0 var(--sage-deep), 0 9px 16px rgba(44,94,62,.28);
+    transition: transform .09s ease, box-shadow .09s ease; display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
+  .press:active { transform: translateY(5px); box-shadow: 0 0 0 var(--sage-deep), 0 2px 6px rgba(44,94,62,.2); }
+  .press.blue { background: var(--tape); box-shadow: 0 5px 0 var(--tape-deep), 0 9px 16px rgba(30,69,224,.25); }
+  .press.blue:active { box-shadow: 0 0 0 var(--tape-deep), 0 2px 6px rgba(30,69,224,.2); }
+  .press.quiet { background: var(--chrome); color: var(--ink); border: 2px solid var(--line);
+    box-shadow: 0 4px 0 var(--line), 0 7px 12px rgba(22,24,31,.06); }
+  .press.quiet:active { transform: translateY(4px); box-shadow: 0 0 0 var(--line); }
+  .press.wide { width: 100%; }
+
+  .steel { background: linear-gradient(180deg, var(--steel-hi), var(--steel-lo)); border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 6px rgba(22,24,31,.25); color: var(--steel-ink); }
+  :root[data-theme="dark"] .steel { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 6px rgba(0,0,0,.4); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .steel { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 6px rgba(0,0,0,.4); } }
+
+  .card { background: var(--chrome); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sh-card); }
+
+  .scribble { position: relative; display: inline-block; }
+  .scribble > svg { position: absolute; left: -3%; bottom: -8px; width: 106%; height: 14px; overflow: visible; }
+
+  @keyframes stampin { from { opacity: 0; transform: scale(1.12) rotate(1.2deg); } 55% { opacity: 1; } to { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); } }
+  .view.active .stamp-in, #cookmode .stamp-in { animation: stampin .3s cubic-bezier(.2,.9,.25,1.2) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+  @media (prefers-reduced-motion: reduce) { .view.active .stamp-in, #cookmode .stamp-in { animation: none; } * { transition-duration: .01ms !important; } }
+
+  /* ============ SHELL ============ */
+  .shell { max-width: 1120px; margin: 0 auto; padding: 0 22px 110px; }
+  header.pass-bar { display: flex; align-items: center; gap: 18px; padding: 20px 0 14px; position: relative; z-index: 5; flex-wrap: wrap; }
+  .wordmark { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 23px; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; }
+  .wordmark .toque { width: 26px; height: 26px; flex: none; }
+  nav.tabs { display: flex; gap: 3px; margin-left: auto; overflow-x: auto; padding: 3px; background: var(--ground-2); border-radius: 12px; border: 1px solid var(--line-soft); }
+  nav.tabs button { padding: 8px 15px; border-radius: 9px; font-weight: 650; font-size: 14.5px; color: var(--ink-soft); white-space: nowrap; }
+  nav.tabs button[aria-selected="true"] { background: var(--ink); color: var(--ground); box-shadow: 0 2px 5px rgba(22,24,31,.25); }
+  .registers { display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 10px;
+    background: linear-gradient(180deg, var(--steel-lo), var(--steel-hi)); box-shadow: inset 0 1px 3px rgba(0,0,0,.28); }
+  .registers button { font-size: 11.5px; font-weight: 700; padding: 5px 11px; color: var(--steel-ink); opacity: .6; letter-spacing: .03em; border-radius: 7px; }
+  .registers button[aria-pressed="true"] { background: var(--ink); color: var(--ground); opacity: 1; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+
+  main { position: relative; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .kicker { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-faint); }
+
+  /* ============ THIS WEEK ============ */
+  .hero-week { display: grid; gap: 30px; padding-top: 26px; align-items: start; }
+  @media (min-width: 900px) { .hero-week { grid-template-columns: 1.15fr .85fr; } }
+  .greet h1 { font-size: clamp(38px, 5.6vw, 62px); font-weight: 800; font-variation-settings: "opsz" 96; margin: 10px 0 8px; }
+  .greet .sub { color: var(--ink-soft); font-size: 17px; max-width: 46ch; }
+  .greet .sub b { color: var(--ink); }
+  .service-tapes { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 20px; align-items: center; }
+
+  /* the ticket (paper artifact — constant across themes) */
+  .ticket { background: linear-gradient(180deg, var(--paper), var(--paper-2)); color: var(--paper-ink); position: relative;
+    padding: 40px 28px 24px; font-family: "IBM Plex Mono", monospace; box-shadow: var(--sh-paper); border-radius: 2px; }
+  .ticket.tilt { --r: -1.1deg; transform: rotate(var(--r)); }
+  .ticket::before { content:""; position: absolute; top: 13px; left: 50%; width: 15px; height: 15px; transform: translateX(-50%);
+    border-radius: 50%; background: radial-gradient(circle at 42% 36%, var(--ground) 0 44%, #cfc6ae 48% 100%);
+    box-shadow: inset 0 1px 2.5px rgba(0,0,0,.4); }
+  .ticket::after { content:""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px;
+    background: linear-gradient(-45deg, transparent 5.66px, var(--paper-2) 0) 0 0 / 16px 8px,
+                linear-gradient(45deg, transparent 5.66px, var(--paper-2) 0) 8px 0 / 16px 8px; background-repeat: repeat-x; }
+  .glowpool { position: relative; }
+  .glowpool::after { content:""; position: absolute; inset: -40px -50px; background: radial-gradient(ellipse at 50% 40%, var(--glow), transparent 70%); pointer-events: none; }
+  .t-top { font-size: 11px; letter-spacing: .2em; text-align: center; color: var(--paper-soft); }
+  .t-dish { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.04;
+    margin: 16px 0 8px; transform: scaleY(1.05); letter-spacing: -.01em; }
+  .t-note { font-size: 13px; line-height: 1.55; color: var(--paper-soft); font-family: "Instrument Sans", sans-serif; }
+  .t-rule { border: none; border-top: 1.5px dashed var(--paper-line); margin: 14px 0; }
+  .t-cols { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--paper-soft); flex-wrap: wrap; }
+  .t-cols b { color: var(--paper-ink); font-weight: 600; }
+  .barcode { height: 24px; margin-top: 16px; opacity: .85;
+    background: repeating-linear-gradient(90deg, var(--paper-ink) 0 2px, transparent 2px 5px, var(--paper-ink) 5px 6px, transparent 6px 10px, var(--paper-ink) 10px 13px, transparent 13px 15px); }
+  .parentjob { display: flex; gap: 10px; align-items: baseline; margin-top: 14px; font-family: "Instrument Sans", sans-serif; font-size: 13px; color: var(--paper-soft); }
+  .parentjob .marker { color: var(--stamp); font-size: 14px; flex: none; transform: rotate(-2deg); }
+  .ticket .press { font-family: "Instrument Sans", sans-serif; margin-top: 18px; }
+
+  /* prep rail */
+  .prep { margin-top: 34px; }
+  .prep-rail { display: grid; gap: 12px; margin-top: 14px; }
+  @media (min-width: 700px) { .prep-rail { grid-template-columns: repeat(3, 1fr); } }
+  .drill { border: 2px solid var(--line); border-radius: 13px; background: var(--chrome); padding: 15px 16px 13px; cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease; position: relative; overflow: hidden; }
+  .drill:hover { transform: translateY(-2px); box-shadow: var(--sh-card); }
+  .drill .d-min { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--ink-faint); letter-spacing: .14em; }
+  .drill .d-name { font-weight: 700; font-size: 15.5px; margin-top: 3px; }
+  .drill .d-why { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+  .drill[data-done="1"] { border-color: var(--sage); background: var(--sage-wash); }
+  .drill[data-done="1"]::after { content: "done"; position: absolute; top: 10px; right: 12px; font-family: "Permanent Marker", cursive;
+    color: var(--sage-deep); font-size: 13px; transform: rotate(-6deg); }
+  .prep-note { font-size: 12.5px; color: var(--ink-faint); margin-top: 10px; max-width: 62ch; }
+
+  /* rank strip */
+  .rankstrip { margin-top: 34px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .rankstrip .patchbox { flex: none; }
+  .rankmeta { flex: 1; min-width: 240px; }
+  .heatbar { height: 12px; border-radius: 999px; background: var(--line-soft); overflow: hidden; margin-top: 10px; position: relative; }
+  .heatbar > i { display: block; height: 100%; width: 72%; border-radius: 999px; background: linear-gradient(90deg, var(--yolk), var(--flame)); }
+  .rankmeta .r-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .rankmeta .r-line b { font-size: 17px; }
+  .rankmeta .heatnum { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--ink-soft); }
+  .rankmeta .r-next { font-size: 13.5px; color: var(--ink-soft); margin-top: 9px; max-width: 58ch; }
+  .rankmeta .r-next b { color: var(--ink); }
+
+  /* ============ MISSION BOARD ============ */
+  .board-head { padding: 30px 0 6px; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .board-head h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; }
+  .board { display: grid; gap: 26px; margin-top: 22px; }
+  @media (min-width: 860px) { .board { grid-template-columns: repeat(3, 1fr); align-items: start; } }
+  .board .ticket { padding-top: 36px; }
+  .board .t-dish { font-size: 24px; }
+  .lockrow .t-dish { font-size: 22px; }
+  .board .ticket:nth-child(2) { --r: .8deg; transform: rotate(var(--r)); }
+  .board .ticket:nth-child(3) { --r: -.7deg; transform: rotate(var(--r)); }
+  .board .ticket.pick { cursor: pointer; transition: transform .14s ease, box-shadow .14s ease; }
+  .board .ticket.pick:hover { transform: translateY(-5px) rotate(0deg); box-shadow: var(--sh-lift); }
+  .lockrow { display: grid; gap: 26px; margin-top: 30px; }
+  @media (min-width: 860px) { .lockrow { grid-template-columns: repeat(3, 1fr); } }
+  .ticket.locked { opacity: .78; }
+  .ticket.locked .t-dish { color: var(--paper-soft); }
+  .locktape { position: absolute; top: 34%; left: -6%; right: -6%; text-align: center; z-index: 2; }
+  .locktape .tape { font-size: 11px; width: 100%; }
+
+  /* ============ BRIGADE (ranks/repertoire/tools) ============ */
+  .brigade-grid { display: grid; gap: 30px; padding-top: 28px; }
+  @media (min-width: 960px) { .brigade-grid { grid-template-columns: 1.05fr .95fr; } }
+  .patchwall { position: relative; padding: 26px 24px 30px; border-radius: 16px; background: var(--chrome); border: 1px solid var(--line); box-shadow: var(--sh-card); }
+  .patchwall h3 { font-size: 22px; font-weight: 800; }
+  .wallrow { display: flex; gap: 18px; align-items: flex-end; margin-top: 24px; flex-wrap: wrap; }
+  .patchslot { text-align: center; }
+  .patchslot .p-name { font-weight: 700; font-size: 13px; margin-top: 8px; }
+  .patchslot .p-req { font-size: 11px; color: var(--ink-faint); font-family: "IBM Plex Mono", monospace; margin-top: 1px; }
+  .patchslot.locked svg { filter: grayscale(1) opacity(.35); }
+  .examcard { margin-top: 26px; border: 2.5px solid var(--paper-ink); outline: 1.5px solid var(--paper-ink); outline-offset: 4px;
+    border-radius: 4px; padding: 18px 20px; background: var(--paper); color: var(--paper-ink); box-shadow: var(--sh-paper); position: relative; }
+  .examcard h4 { font-size: 18px; font-weight: 800; }
+  .examcard p { font-size: 13.5px; color: var(--paper-soft); margin-top: 6px; }
+  .examcard .marker { position: absolute; top: -13px; right: 14px; color: var(--stamp); font-size: 15px; transform: rotate(-3deg); }
+
+  .repertoire h3, .toolshelf h3 { font-size: 22px; font-weight: 800; }
+  .repgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 14px; margin-top: 18px; }
+  .repcard { border-radius: 12px; overflow: hidden; background: var(--chrome); border: 1px solid var(--line); box-shadow: var(--sh-card);
+    transition: transform .13s ease; cursor: pointer; }
+  .repcard:hover { transform: translateY(-3px) rotate(-.4deg); }
+  .repcard .r-art { aspect-ratio: 1.25; display: grid; place-items: center; border-bottom: 1px solid var(--line-soft); }
+  .repcard .r-art svg { width: 74%; height: auto; }
+  .repcard .r-meta { padding: 9px 11px 11px; }
+  .repcard .r-name { font-weight: 700; font-size: 13px; line-height: 1.25; }
+  .repcard .r-tier { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: .1em; margin-top: 3px; }
+  .tier-bronze { color: var(--bronze, #A05F2C); } .tier-silver { color: var(--silver, #7A8494); } .tier-gold { color: var(--goldt, #B8860B); }
+  .repcard.ghost { border-style: dashed; opacity: .65; }
+  .repcard.ghost .r-art { filter: grayscale(1) opacity(.5); }
+
+  .toolshelf { margin-top: 30px; }
+  .shelf { display: flex; gap: 18px; align-items: flex-end; margin-top: 16px; padding: 18px 20px 0; flex-wrap: wrap; }
+  .shelfboard { height: 12px; border-radius: 3px; margin-top: -2px;
+    background: linear-gradient(180deg, #B98A5A, #8F6538); box-shadow: 0 3px 6px rgba(22,24,31,.25); }
+  .tool { text-align: center; position: relative; }
+  .tool svg { display: block; }
+  .tool .t-name { font-size: 12px; font-weight: 700; margin-top: 6px; }
+  .tool .t-how { font-size: 10.5px; color: var(--ink-faint); font-family: "IBM Plex Mono", monospace; }
+  .tool.locked svg { filter: grayscale(1) opacity(.3); }
+  .tool.locked .locktag { position: absolute; top: 26%; left: 50%; transform: translateX(-50%) rotate(-4deg); }
+
+  /* ============ LOGBOOK ============ */
+  .log-head { padding: 30px 0 8px; }
+  .log-head h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; }
+  .logbook { display: grid; gap: 18px; margin-top: 20px; }
+  @media (min-width: 760px) { .logbook { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1040px) { .logbook { grid-template-columns: repeat(3, 1fr); } }
+  .logpage { background: linear-gradient(180deg, var(--paper), var(--paper-2)); color: var(--paper-ink); border-radius: 3px;
+    box-shadow: var(--sh-paper); padding: 18px 20px 16px; position: relative; }
+  .logpage:nth-child(odd) { --r: .5deg; transform: rotate(var(--r)); }
+  .logpage:nth-child(even) { --r: -.5deg; transform: rotate(var(--r)); }
+  .logpage .l-week { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: .16em; color: var(--paper-soft); }
+  .logpage .l-dish { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 19px; margin: 6px 0 2px; }
+  .logpage .l-verdict { font-size: 13px; color: var(--paper-soft); font-family: "Instrument Sans", sans-serif; line-height: 1.45; }
+  .logpage .l-verdict b { color: var(--paper-ink); }
+  .logpage .l-art { position: absolute; top: 12px; right: 12px; width: 58px; }
+  .logpage.gap { background: transparent; border: 2px dashed var(--line); box-shadow: none; color: var(--ink-faint); display: grid; place-items: center; min-height: 118px; }
+  .logpage.gap .marker { color: var(--ink-faint); font-size: 15px; }
+  .logpage .scar { position: absolute; bottom: 10px; right: 12px; transform: rotate(-5deg); }
+  .heritage { margin-top: 30px; border-radius: 16px; padding: 24px 26px; background: var(--chrome); border: 1px solid var(--line);
+    box-shadow: var(--sh-card); display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+  .heritage p { font-size: 14px; color: var(--ink-soft); max-width: 52ch; }
+  .heritage b { color: var(--ink); }
+
+  /* ============ PARENTS ============ */
+  .parent-grid { display: grid; gap: 24px; padding-top: 28px; align-items: start; }
+  @media (min-width: 900px) { .parent-grid { grid-template-columns: 1fr 1fr; } }
+  .northstar { grid-column: 1 / -1; display: flex; align-items: center; gap: 26px; padding: 26px 30px; border-radius: 16px;
+    background: var(--chrome); border: 1px solid var(--line); box-shadow: var(--sh-card); flex-wrap: wrap; }
+  .northstar .big { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(56px, 8vw, 92px);
+    font-variation-settings: "opsz" 96; line-height: .95; font-variant-numeric: tabular-nums; }
+  .northstar .cap { font-size: 15px; color: var(--ink-soft); max-width: 34ch; }
+  .northstar .cap b { color: var(--ink); }
+  .pcard { border-radius: 16px; background: var(--chrome); border: 1px solid var(--line); box-shadow: var(--sh-card); padding: 22px 24px; }
+  .pcard h3 { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
+  .listrow { display: flex; align-items: center; gap: 11px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 14.5px; cursor: pointer; user-select: none; }
+  .listrow:last-child { border-bottom: 0; }
+  .cbox { width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 6px; flex: none; display: grid; place-items: center; }
+  .listrow[data-done="1"] .cbox { background: var(--sage); border-color: var(--sage); }
+  .listrow[data-done="1"] .cbox::after { content: "✓"; color: #fff; font-size: 12px; font-weight: 800; }
+  .listrow[data-done="1"] span { color: var(--ink-faint); text-decoration: line-through; }
+  .fade-meter { display: grid; gap: 8px; }
+  .fade-step { display: flex; gap: 12px; align-items: baseline; font-size: 14px; color: var(--ink-faint); }
+  .fade-step .f-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--line); flex: none; transform: translateY(1px); }
+  .fade-step.past { color: var(--ink-soft); } .fade-step.past .f-dot { background: var(--sage); }
+  .fade-step.now { color: var(--ink); font-weight: 650; } .fade-step.now .f-dot { background: var(--yolk); }
+  .ledger-line { padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; color: var(--ink-soft); }
+  .ledger-line:last-child { border-bottom: 0; }
+  .ledger-line b { color: var(--ink); }
+  .promise { font-size: 12.5px; color: var(--ink-faint); margin-top: 12px; line-height: 1.55; }
+
+  /* ============ COOK MODE ============ */
+  #cookmode { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column;
+    background: linear-gradient(180deg, var(--ground), var(--ground-2)); }
+  #cookmode.open { display: flex; }
+  .cm-bar { display: flex; align-items: center; gap: 16px; padding: 12px 18px; margin: 12px 18px 0; border-radius: 12px; }
+  .cm-bar .cm-dish { font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+  @media (max-width: 520px) { .cm-bar .cm-dish { display: none; } }
+  .cm-exit { font-weight: 650; font-size: 13.5px; opacity: .75; padding: 5px 9px; border-radius: 7px; }
+  .cm-exit:hover { opacity: 1; }
+  .cm-segs { display: flex; gap: 4px; flex: 1; min-width: 50px; }
+  .cm-segs i { height: 7px; border-radius: 999px; background: rgba(127,127,127,.28); flex: 1; }
+  .cm-segs i.done { background: var(--sage); }
+  .cm-segs i.now { background: var(--yolk); }
+  .cm-body { flex: 1; overflow-y: auto; display: flex; padding: 24px 22px; }
+  .cm-center { margin: auto; width: 100%; display: flex; justify-content: center; }
+  .stepcard { max-width: 640px; width: 100%; }
+  .stepcard .s-kick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .stepcard h2 { font-size: clamp(28px, 4.6vw, 42px); font-weight: 800; font-variation-settings: "opsz" 96; }
+  .stepcard .s-body { font-size: 17px; color: var(--ink-soft); margin-top: 12px; max-width: 56ch; line-height: 1.6; }
+  .sage-line { margin-top: 20px; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-soft); }
+  .sage-line .leaf { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+  .sage-line em { font-style: normal; color: var(--ink); }
+  .callout-tape { margin-top: 20px; position: relative; padding: 16px 18px 14px; background: var(--paper); color: var(--paper-ink);
+    border-radius: 3px; box-shadow: var(--sh-paper); font-size: 14px; max-width: 56ch; }
+  .callout-tape .tape { position: absolute; top: -13px; left: 14px; }
+  .callout-tape p { color: var(--paper-soft); margin-top: 4px; }
+  .timerbox { margin-top: 20px; display: inline-flex; align-items: center; gap: 16px; padding: 14px 18px; }
+  .timerbox .tt { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 36px; font-variant-numeric: tabular-nums; min-width: 116px; }
+  .timerbox.hot .tt { color: var(--flame); }
+  .timerbox .press { padding: 10px 18px; font-size: 14.5px; }
+  .cm-foot { display: flex; gap: 12px; padding: 14px 22px 22px; max-width: 680px; width: 100%; margin: 0 auto; }
+  .cm-foot .press { flex: 1; padding: 16px 22px; font-size: 17px; }
+
+  /* the pass (finale) */
+  .pass-final { max-width: 660px; width: 100%; text-align: center; }
+  .pass-final h2 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; font-variation-settings: "opsz" 96; }
+  .pass-final .p-sub { color: var(--ink-soft); margin-top: 8px; }
+  .platewrap { margin: 26px auto 8px; width: min(300px, 62vw); position: relative; }
+  .verdicts { display: grid; gap: 12px; margin-top: 24px; text-align: left; }
+  .verdict { background: var(--chrome); border: 1px solid var(--line); border-radius: 13px; padding: 13px 16px; box-shadow: var(--sh-card); }
+  .verdict .v-who { font-weight: 700; font-size: 13.5px; }
+  .verdict .v-fav { font-size: 14.5px; margin-top: 3px; }
+  .verdict .v-next { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+  .verdict .v-next b { color: var(--ink); font-weight: 650; }
+  .heatearn { margin-top: 22px; text-align: left; padding: 18px 20px; background: var(--paper); color: var(--paper-ink);
+    border-radius: 3px; box-shadow: var(--sh-paper); font-family: "IBM Plex Mono", monospace; position: relative; }
+  .heatearn .h-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 13.5px; border-bottom: 1.5px dashed var(--paper-line); }
+  .heatearn .h-row:last-child { border-bottom: 0; }
+  .heatearn .h-amt { font-weight: 600; color: var(--sage-deep); }
+  .heatearn .bigstamp { position: absolute; right: 8px; top: -26px; transform: rotate(-8deg); }
+
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(16px); background: var(--ink); color: var(--ground);
+    padding: 12px 20px; border-radius: 11px; font-weight: 650; font-size: 14px; opacity: 0; pointer-events: none;
+    transition: all .22s ease; z-index: 300; box-shadow: var(--sh-lift); max-width: 92vw; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer.demo { margin-top: 70px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--ink-faint); }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="inkbleed"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.92 0" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/></filter>
+    <filter id="twill"><feTurbulence type="turbulence" baseFrequency="0.55 0.09" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.6"/></filter>
+    <!-- toque (chef hat) glyph -->
+    <g id="toque"><path d="M6 12 C 2 12 1 7 5 6 C 5 2 11 1 12.5 4 C 14 1 20 2 20 6 C 24 7 23 12 19 12 L 19 16 Q 12.5 17.5 6 16 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 19.5 Q 12.5 21 19 19.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+    <!-- sage leaf glyph -->
+    <g id="leaf"><path d="M12 3 C 5 7 4 15 11 20 C 12 20.7 13 20.7 14 20 C 20 15 19 7 12 3 Z M 12 6 L 12 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></g>
+  </defs>
+</svg>
+
+<div class="shell">
+  <header class="pass-bar">
+    <span class="wordmark"><svg class="toque" viewBox="0 0 25 24"><use href="#toque"/></svg>CHEF MODE</span>
+    <div class="registers" role="group" aria-label="Register skin">
+      <button aria-pressed="false" data-reg="adventure">ADVENTURE</button>
+      <button aria-pressed="true" data-reg="pro">PRO KITCHEN</button>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-view="week">This Week</button>
+      <button role="tab" aria-selected="false" data-view="board" data-r-adventure="Quest Board" data-r-pro="Mission Board">Mission Board</button>
+      <button role="tab" aria-selected="false" data-view="brigade">Brigade</button>
+      <button role="tab" aria-selected="false" data-view="logbook">Logbook</button>
+      <button role="tab" aria-selected="false" data-view="parents">Parents</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= THIS WEEK ================= -->
+    <section class="view active" id="view-week">
+      <div class="hero-week">
+        <div class="greet">
+          <span class="kicker">Saturday service · Household brigade: the Chens</span>
+          <h1 class="stamp-in" style="--i:0">Yes, Chef Maya.</h1>
+          <p class="sub stamp-in" style="--i:1">Your <b>14th week of service</b>. This one's from your own kitchen — Grandma Yu taught it to your mom, Grandma recorded it for the cookbook, and Sage thinks your wok work is ready for it.</p>
+          <div class="service-tapes stamp-in" style="--i:2">
+            <span class="tape sage">WEEK 14 OF SERVICE</span>
+            <span class="tape t2 small">1 FAMILY PASS LEFT</span>
+          </div>
+
+          <div class="prep">
+            <span class="kicker">Prep — before Saturday <span style="letter-spacing:0; text-transform:none;">(gates readiness, never earns Heat)</span></span>
+            <div class="prep-rail">
+              <div class="drill stamp-in" style="--i:3" data-done="1" role="button" tabindex="0">
+                <div class="d-min">TUE · 3 MIN</div>
+                <div class="d-name">Knife drill: scallion coins</div>
+                <div class="d-why">Claw grip, thin and even</div>
+              </div>
+              <div class="drill stamp-in" style="--i:4" data-done="0" role="button" tabindex="0">
+                <div class="d-min">THU · 2 MIN</div>
+                <div class="d-name" data-r-adventure="Watch: the Crackle secret" data-r-pro="Watch: the wok crackle">Watch: the wok crackle</div>
+                <div class="d-why">You season with your ears</div>
+              </div>
+              <div class="drill stamp-in" style="--i:5" data-done="0" role="button" tabindex="0">
+                <div class="d-min">FRI · 1 MIN</div>
+                <div class="d-name">Check: day-old rice in fridge</div>
+                <div class="d-why">Fresh rice steams. Old rice fries.</div>
+              </div>
+            </div>
+            <p class="prep-note">Prep unlocks Saturday's harder steps. Heat — your rank progress — only ever comes from real dishes on the real table.</p>
+          </div>
+
+          <div class="rankstrip stamp-in" style="--i:6">
+            <div class="patchbox" id="currentPatch"></div>
+            <div class="rankmeta">
+              <div class="r-line"><b>Commis → Line Cook</b><span class="heatnum">1,240 / 1,700 HEAT</span></div>
+              <div class="heatbar"><i></i></div>
+              <p class="r-next">Two more services and Sage will offer <b data-r-adventure="the Line Cook Trial" data-r-pro="your Line Cook exam">your Line Cook exam</b> — a full family dinner, cooked solo. That's the one where the patch ships.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glowpool">
+          <div class="ticket tilt fiber stamp-in" style="--i:2">
+            <div class="t-top">*** CHEF MODE · ORDER 0027 ***</div>
+            <div class="t-dish">Grandma Yu's<br>Egg Fried Rice</div>
+            <p class="t-note">Day-old rice, soft-scrambled egg, scallions two ways. Grandma Yu's recipe — in the family since 1987, recorded in her own voice last Thanksgiving.</p>
+            <hr class="t-rule">
+            <div class="t-cols"><span><b>SAT</b> 5:30 PM</span><span><b>FEEDS</b> 4</span><span><b>~$9</b> ANY MARKET</span><span><b>45</b> MIN</span></div>
+            <hr class="t-rule">
+            <div class="t-cols"><span>KNIFE · scallion coins</span><span>HEAT · the crackle</span><span>TASTE · adjust</span></div>
+            <div class="parentjob"><span class="marker">parent's job →</span><span>5 minutes. Stand by for the hot-wok step. That's it — she runs the pass.</span></div>
+            <button class="press wide" id="startCook" data-r-adventure="Start the quest" data-r-pro="Fire the order">Fire the order</button>
+            <div class="barcode" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MISSION BOARD ================= -->
+    <section class="view" id="view-board">
+      <div class="board-head">
+        <div>
+          <span class="kicker">Three open at your rank · composed from your family's food · one is always Zero-Shop</span>
+          <h2 class="stamp-in" data-r-adventure="Choose your quest" data-r-pro="Pick your ticket">Pick your ticket</h2>
+        </div>
+        <span class="tape t3 small">COMMIS LEVEL · SEASON: AUTUMN KITCHEN</span>
+      </div>
+      <div class="board">
+        <div class="ticket pick fiber stamp-in" style="--i:0" role="button" tabindex="0" data-dish="Grandma Yu's Egg Fried Rice" data-price="$9">
+          <div class="t-top">ORDER 0027</div>
+          <div class="t-dish">Grandma Yu's Egg Fried Rice</div>
+          <hr class="t-rule">
+          <div class="t-cols"><span><b>45 MIN</b></span><span><b>~$9</b></span><span>HEAT ▲▲</span></div>
+          <p class="t-note" style="margin-top:10px;">Family cookbook dish. Golds your wok technique.</p>
+          <div class="barcode"></div>
+        </div>
+        <div class="ticket pick fiber stamp-in" style="--i:1" role="button" tabindex="0" data-dish="Crispy Chicken Tacos" data-price="$12">
+          <div class="t-top">ORDER 0028</div>
+          <div class="t-dish">Crispy Chicken Tacos, Lime Crema</div>
+          <hr class="t-rule">
+          <div class="t-cols"><span><b>50 MIN</b></span><span><b>~$12</b></span><span>HEAT ▲▲▲</span></div>
+          <p class="t-note" style="margin-top:10px;">New ingredient on the board: tomatillo.</p>
+          <div class="barcode"></div>
+        </div>
+        <div class="ticket pick fiber stamp-in" style="--i:2" role="button" tabindex="0" data-dish="Tomato Soup and Inside-Out Grilled Cheese" data-price="$0">
+          <div class="locktape" style="top:auto; bottom:7%;"><span class="tape sage" style="font-size:11px; width:100%;">ZERO-SHOP — ALL FROM YOUR PANTRY</span></div>
+          <div class="t-top">ORDER 0029</div>
+          <div class="t-dish">Tomato Soup &amp; Inside-Out Grilled Cheese</div>
+          <hr class="t-rule">
+          <div class="t-cols"><span><b>40 MIN</b></span><span><b>$0 — STOCKED</b></span><span>HEAT ▲▲</span></div>
+          <p class="t-note" style="margin-top:10px;">Built from what's already in your kitchen. A re-cook silvers your pan-toast card.</p>
+          <div class="barcode"></div>
+        </div>
+      </div>
+      <div class="lockrow">
+        <div class="ticket locked fiber">
+          <div class="locktape"><span class="tape hot" data-r-adventure="AFTER THE LINE COOK TRIAL" data-r-pro="UNLOCKS AT LINE COOK">UNLOCKS AT LINE COOK</span></div>
+          <div class="t-top">ORDER 0034</div>
+          <div class="t-dish">Seared Salmon, Miso Butter Greens</div>
+          <hr class="t-rule">
+          <div class="t-cols"><span>SEARING II REQUIRED</span></div>
+        </div>
+        <div class="ticket locked fiber">
+          <div class="locktape"><span class="tape hot" data-r-adventure="AFTER THE LINE COOK TRIAL" data-r-pro="UNLOCKS AT LINE COOK">UNLOCKS AT LINE COOK</span></div>
+          <div class="t-top">ORDER 0036</div>
+          <div class="t-dish">Hand-Rolled Dumpling Service</div>
+          <hr class="t-rule">
+          <div class="t-cols"><span>A FULL-FAMILY SERVICE</span></div>
+        </div>
+        <div class="ticket locked fiber">
+          <div class="locktape"><span class="tape hot">UNLOCKS AT SOUS CHEF</span></div>
+          <div class="t-top">ORDER 0041</div>
+          <div class="t-dish">Steak Night: Cast Iron &amp; Pan Sauce</div>
+          <hr class="t-rule">
+          <div class="t-cols"><span>EARNED CAST IRON REQUIRED</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BRIGADE ================= -->
+    <section class="view" id="view-brigade">
+      <div class="brigade-grid">
+        <div>
+          <div class="patchwall fiber stamp-in" style="--i:0">
+            <span class="kicker">The rank wall · patches are sewn, not given</span>
+            <h3>Earn your way up the brigade</h3>
+            <div class="wallrow" id="patchWall"></div>
+            <div class="examcard">
+              <span class="marker">next up!</span>
+              <h4 data-r-adventure="The Line Cook Trial" data-r-pro="Line Cook Exam">Line Cook Exam</h4>
+              <p>A full family dinner, cooked solo, live-proctored by a Chef Mode grader. Result is <b>pass</b> or <b>not yet</b> — and "not yet" comes with the exact two missions that close the gap. Most cooks pass on the second try. That's why the patch means something.</p>
+            </div>
+          </div>
+
+          <div class="toolshelf stamp-in" style="--i:1">
+            <span class="kicker">Earned tools · un-buyable, only unlockable</span>
+            <h3>The tool shelf</h3>
+            <div class="shelf" id="toolShelf"></div>
+            <div class="shelfboard"></div>
+            <p class="prep-note" style="margin-top:10px;">The chef's knife ships when you pass the knife exam — in a box only you may open, first cut after the family reads the commissioning script. <span class="marker" style="color:var(--stamp); font-size:13px;">The knife is real. That's the point.</span></p>
+          </div>
+        </div>
+
+        <div class="repertoire stamp-in" style="--i:1">
+          <span class="kicker">Your repertoire · bronze on first cook · silver on a solo re-cook · gold when you teach it</span>
+          <h3>Five dishes down. A lifetime to go.</h3>
+          <div class="repgrid" id="repGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LOGBOOK ================= -->
+    <section class="view" id="view-logbook">
+      <div class="log-head">
+        <span class="kicker">The service record · every week you cooked, exactly as it happened</span>
+        <h2 class="stamp-in">14 weeks on the line</h2>
+      </div>
+      <div class="logbook">
+        <div class="logpage fiber stamp-in" style="--i:0">
+          <div class="l-week">WK 14 · THIS SATURDAY</div>
+          <div class="l-dish">Grandma Yu's Egg Fried Rice</div>
+          <div class="l-verdict">Order fired. The wok is waiting.</div>
+          <div class="l-art"><svg viewBox="0 0 100 80" id="art-slot-rice"></svg></div>
+        </div>
+        <div class="logpage fiber stamp-in" style="--i:1">
+          <div class="l-week">WK 13</div>
+          <div class="l-dish">Ramen Night</div>
+          <div class="l-verdict"><b>Dad:</b> "the soft egg was perfect." <b>Next time:</b> Leo wants more corn.</div>
+        </div>
+        <div class="logpage fiber stamp-in" style="--i:2">
+          <div class="l-week">WK 12</div>
+          <div class="l-dish">Smash Burgers</div>
+          <div class="l-verdict"><b>Mom:</b> "crust better than the diner's." <b>Next time:</b> toast the buns longer.</div>
+        </div>
+        <div class="logpage gap stamp-in" style="--i:3">
+          <span class="marker">WK 11 — family pass · soccer tournament. Logbooks don't lie.</span>
+        </div>
+        <div class="logpage fiber stamp-in" style="--i:4">
+          <div class="l-week">WK 10</div>
+          <div class="l-dish">Pesto Pasta</div>
+          <div class="l-verdict"><b>Leo:</b> "green but good." First dish cooked start-to-finish solo.</div>
+        </div>
+        <div class="logpage fiber stamp-in" style="--i:5">
+          <div class="l-week">WK 9</div>
+          <div class="l-dish">The Great Salt Incident</div>
+          <div class="l-verdict">Soup, twice-salted. Eaten anyway. Lesson logged: taste, <b>then</b> season.</div>
+          <div class="scar"><span class="tape hot small">BATTLE SCAR</span></div>
+        </div>
+      </div>
+      <div class="heritage stamp-in" style="--i:6">
+        <svg width="46" height="46" viewBox="0 0 24 24" style="color:var(--sage); flex:none;"><use href="#leaf"/></svg>
+        <p><b>The family cookbook is writing itself.</b> Grandma Yu's fried rice — recorded from her own voice last Thanksgiving — sits next to your ramen and your mom's dumplings. When you gold a dish, it goes in for good. One day someone learns your recipes from it.</p>
+        <button class="press quiet" data-toast="Recording flow opens on the parent's phone — Grandma tells the story, Sage transcribes the recipe into the family cookbook.">Record a family recipe</button>
+      </div>
+    </section>
+
+    <!-- ================= PARENTS ================= -->
+    <section class="view" id="view-parents">
+      <div class="parent-grid">
+        <div class="northstar stamp-in" style="--i:0">
+          <div class="big">14</div>
+          <div class="cap"><b>dinners your kid has cooked this year.</b> That's the number we exist for. Everything else on this page is logistics.</div>
+          <span class="tape t2" style="margin-left:auto;">SUPERVISION: FADING ON SCHEDULE</span>
+        </div>
+
+        <div class="pcard stamp-in" style="--i:1">
+          <h3>Saturday's shopping list</h3>
+          <div class="listrow" data-done="1" role="button" tabindex="0"><span class="cbox"></span><span>Scallions, 1 bunch — $1.20</span></div>
+          <div class="listrow" data-done="0" role="button" tabindex="0"><span class="cbox"></span><span>Eggs, half dozen — $2.10</span></div>
+          <div class="listrow" data-done="0" role="button" tabindex="0"><span class="cbox"></span><span>Frozen peas &amp; carrots — $1.80</span></div>
+          <div class="listrow" data-done="1" role="button" tabindex="0"><span class="cbox"></span><span>Soy sauce, sesame oil — already home</span></div>
+          <div class="listrow" data-done="0" role="button" tabindex="0"><span class="cbox"></span><span>Jasmine rice — cook Friday night, fried rice wants day-old</span></div>
+          <p class="promise">Total ≈ $9.40 at any supermarket. Missions never assume specialty stores. Your only job Saturday: be nearby for the hot-wok step (≈5 min).</p>
+        </div>
+
+        <div class="pcard stamp-in" style="--i:2">
+          <h3>Your role, by rank</h3>
+          <div class="fade-meter">
+            <div class="fade-step past"><span class="f-dot"></span><span>Commis, early — hands-on beside her</span></div>
+            <div class="fade-step now"><span class="f-dot"></span><span>Commis, now — in the room, hot steps only</span></div>
+            <div class="fade-step"><span class="f-dot"></span><span>Line Cook — in the house</span></div>
+            <div class="fade-step"><span class="f-dot"></span><span>Sous Chef — informed. You're a guest at her table</span></div>
+          </div>
+          <p class="promise">We will never ask you to nag. If a week's too busy, use a Family Pass — no counter breaks, nothing resets. We're a trumpet, not an alarm clock.</p>
+        </div>
+
+        <div class="pcard stamp-in" style="--i:3">
+          <h3>Skills ledger, plain language</h3>
+          <div class="ledger-line"><b>Knife:</b> claw grip solid; scallion coins even. Chef's knife exam candidate in ~3 weeks.</div>
+          <div class="ledger-line"><b>Heat:</b> controls a wok on medium-high; knows why oil shimmers.</div>
+          <div class="ledger-line"><b>Food safety:</b> raw-egg handling certified in the Commis exam. Raw chicken comes with the next rank.</div>
+          <div class="ledger-line"><b>Taste:</b> seasons, tastes, adjusts without being told — the habit that separates cooking from following instructions.</div>
+        </div>
+
+        <div class="pcard stamp-in" style="--i:4">
+          <h3>Your Kitchen Profile</h3>
+          <p style="font-size:13px; color:var(--ink-soft); margin-bottom:10px;">Told to Sage once, at signup — never a weekly inventory. The whole curriculum morphs around it. Update anytime.</p>
+          <div class="ledger-line"><b>Staples:</b> rice · eggs · soy sauce · tortillas · frozen veg · pasta</div>
+          <div class="ledger-line"><b>Your food:</b> Chinese-American · taco night · Sunday soup</div>
+          <div class="ledger-line"><b>Equipment:</b> wok, oven, no stand mixer — missions never assume gear you don't have</div>
+          <div class="ledger-line"><b>Budget ceiling:</b> $12/mission · <b>Allergy:</b> peanut (hard filter, never AI judgment)</div>
+          <div class="ledger-line"><b>Reader:</b> independent — Sage matches step language to your kid, with read-aloud one tap away</div>
+        </div>
+
+        <div class="pcard stamp-in" style="--i:5">
+          <h3>The fine print, plainly</h3>
+          <div class="ledger-line"><b>The recipes are human.</b> Every step, temp, and time is from Dara Yu's verified curriculum. Sage — the guide — picks and paces; it never invents a cooking step. Allergy filters are hard rules, not AI judgment.</div>
+          <div class="ledger-line"><b>Your data:</b> photos shared only by you; nothing sold, nothing trains outside models; delete anytime.</div>
+          <div class="ledger-line"><b>Plan:</b> Family membership $19/mo · siblings included · patches &amp; shipping included · pause anytime.</div>
+          <div class="ledger-line"><b>Academy season</b> (optional, $299): live 12-kid cohort, human-graded exams, ceremony finale.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="demo">
+    <span>Chef Mode — interactive product mockup. All people and data illustrative.</span>
+    <span class="mono">chefmode.com · v0.2</span>
+  </footer>
+</div>
+
+<!-- ================= COOK MODE ================= -->
+<div id="cookmode" role="dialog" aria-modal="true" aria-label="Cook Mode">
+  <div class="cm-bar steel">
+    <button class="cm-exit" id="cmExit">✕ Hold the order</button>
+    <button class="cm-exit" id="cmVoice" aria-pressed="false" title="Sage reads each step aloud"><svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px;"><path d="M4 9 L4 15 L8 15 L14 20 L14 4 L8 9 Z" fill="currentColor"/><path d="M17 9 C 19 10.5 19 13.5 17 15 M 19 6.5 C 22.5 9 22.5 15 19 17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Read aloud</button>
+    <div class="cm-segs" id="cmSegs" aria-hidden="true"></div>
+    <span class="cm-dish">Grandma Yu's Egg Fried Rice</span>
+  </div>
+  <div class="cm-body"><div class="cm-center" id="cmStage"></div></div>
+  <div class="cm-foot">
+    <button class="press quiet" id="cmBack">Back</button>
+    <button class="press blue" id="cmNext">Heard! →</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+  /* ---------- shared SVG builders ---------- */
+  function patchSVG(letter, size, state) { // state: earned | current | locked
+    const earned = state === 'earned', current = state === 'current';
+    const base = earned ? '#2C5E3E' : current ? '#1E45E0' : '#8A8F9B';
+    const mid  = earned ? '#3E7A54' : current ? '#3D62F0' : '#AAB0BC';
+    const rim  = earned ? '#1E4230' : current ? '#14349F' : '#767C88';
+    return `<svg width="${size}" height="${size}" viewBox="0 0 130 130" aria-label="${letter} patch ${state}">
+      <circle cx="65" cy="65" r="62" fill="${base}"/>
+      <circle cx="65" cy="65" r="62" fill="none" stroke="${rim}" stroke-width="5"/>
+      <g filter="url(#twill)"><circle cx="65" cy="65" r="53" fill="${mid}"/></g>
+      <circle cx="65" cy="65" r="56" fill="none" stroke="#F6F1E6" stroke-width="2.4" stroke-dasharray="3.5 4.5" stroke-linecap="round"/>
+      <g font-family="Bricolage Grotesque, sans-serif" font-weight="800" text-anchor="middle">
+        <text x="66.5" y="81.5" font-size="40" fill="${rim}">${letter}</text>
+        <text x="65" y="80" font-size="40" fill="#F6F1E6">${letter}</text>
+      </g>
+      <path d="M 30 40 A 44 44 0 0 1 65 22" fill="none" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="5" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  const DISH_ART = {
+    rice: `<svg viewBox="0 0 120 96"><path d="M18 46 C 18 40 102 40 102 46 C 102 70 88 84 60 84 C 32 84 18 70 18 46 Z" fill="#FFFDF4" stroke="#16181F" stroke-width="2.6" stroke-linejoin="round"/><path d="M22 46 C 30 34 44 30 60 31 C 78 32 92 38 98 46" fill="#F2D896" stroke="#16181F" stroke-width="2.2"/><circle cx="45" cy="40" r="4.5" fill="#F5A800"/><circle cx="66" cy="37" r="4" fill="#F5A800"/><circle cx="56" cy="43" r="2.6" fill="#5C8D4E"/><circle cx="76" cy="42" r="2.6" fill="#5C8D4E"/><circle cx="37" cy="44" r="2.4" fill="#E0813C"/><g stroke="#8A8F9B" stroke-width="2" stroke-linecap="round" fill="none" opacity=".65"><path d="M48 22 C 45 17 50 13 47 8"/><path d="M68 20 C 65 15 70 11 67 6"/></g></svg>`,
+    ramen: `<svg viewBox="0 0 120 96"><path d="M16 40 C 16 36 104 36 104 40 C 104 66 88 84 60 84 C 32 84 16 66 16 40 Z" fill="#FFFDF4" stroke="#16181F" stroke-width="2.6" stroke-linejoin="round"/><path d="M22 42 C 40 50 80 50 98 42" fill="none" stroke="#E8A63C" stroke-width="7" stroke-linecap="round"/><ellipse cx="44" cy="44" rx="9" ry="7" fill="#FFFDF4" stroke="#16181F" stroke-width="2"/><circle cx="44" cy="44" r="3.4" fill="#F5A800"/><rect x="68" y="34" width="16" height="9" rx="2" fill="#E58AA0" stroke="#16181F" stroke-width="2"/><path d="M30 36 L 36 30 M 84 35 L 90 29" stroke="#5C8D4E" stroke-width="3" stroke-linecap="round"/></svg>`,
+    burger: `<svg viewBox="0 0 120 96"><path d="M28 42 C 28 24 92 24 92 42 Z" fill="#F2C063" stroke="#16181F" stroke-width="2.6" stroke-linejoin="round"/><rect x="26" y="42" width="68" height="8" rx="4" fill="#7FB069" stroke="#16181F" stroke-width="2.2"/><rect x="24" y="50" width="72" height="12" rx="5" fill="#8A4B26" stroke="#16181F" stroke-width="2.6"/><rect x="27" y="62" width="66" height="7" rx="3.5" fill="#F5A800" stroke="#16181F" stroke-width="2.2"/><path d="M28 69 C 28 82 92 82 92 69 Z" fill="#F2C063" stroke="#16181F" stroke-width="2.6"/><circle cx="48" cy="32" r="1.6" fill="#16181F"/><circle cx="62" cy="29" r="1.6" fill="#16181F"/><circle cx="74" cy="33" r="1.6" fill="#16181F"/></svg>`,
+    pasta: `<svg viewBox="0 0 120 96"><path d="M14 52 L 106 52 C 104 72 86 84 60 84 C 34 84 16 72 14 52 Z" fill="#FFFDF4" stroke="#16181F" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 52 C 30 40 50 36 60 44 C 70 36 90 40 96 52" fill="#D9E2A8" stroke="#16181F" stroke-width="2.2"/><path d="M34 47 C 44 41 54 49 62 44 M 58 49 C 68 42 80 48 88 46" fill="none" stroke="#5C8D4E" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+    soup: `<svg viewBox="0 0 120 96"><path d="M18 44 C 18 40 102 40 102 44 C 102 66 88 82 60 82 C 32 82 18 66 18 44 Z" fill="#FFFDF4" stroke="#16181F" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 45 C 40 52 80 52 96 45" fill="#D65A31" stroke="#16181F" stroke-width="2.2"/><path d="M46 50 C 52 53 68 53 74 50" fill="none" stroke="#FFFDF4" stroke-width="3" stroke-linecap="round" opacity=".8"/><rect x="74" y="26" width="22" height="14" rx="2" fill="#F2C063" stroke="#16181F" stroke-width="2.2" transform="rotate(8 85 33)"/></svg>`,
+    taco: `<svg viewBox="0 0 120 96"><path d="M20 72 C 20 42 100 42 100 72 Z" fill="#F2C063" stroke="#16181F" stroke-width="2.6" stroke-linejoin="round"/><path d="M28 68 C 32 56 46 50 60 50 C 74 50 88 56 92 68" fill="#8A4B26" stroke="#16181F" stroke-width="2.2"/><path d="M34 62 L 40 54 M 52 58 L 58 50 M 72 58 L 78 51" stroke="#7FB069" stroke-width="3.4" stroke-linecap="round"/><circle cx="64" cy="58" r="2.6" fill="#D65A31"/><circle cx="46" cy="61" r="2.4" fill="#D65A31"/></svg>`,
+  };
+
+  function toolSVG(kind, w) {
+    if (kind === 'peeler') return `<svg width="${w}" height="${w*1.2}" viewBox="0 0 60 72"><rect x="24" y="34" width="12" height="34" rx="6" fill="#3E7A54" stroke="#16181F" stroke-width="2.4"/><path d="M18 10 C 18 4 42 4 42 10 L 40 30 C 40 34 20 34 20 30 Z" fill="#DCE1E7" stroke="#16181F" stroke-width="2.4"/><rect x="26" y="12" width="8" height="14" rx="4" fill="none" stroke="#16181F" stroke-width="2.2"/></svg>`;
+    if (kind === 'knife') return `<svg width="${w*1.7}" height="${w*1.2}" viewBox="0 0 110 72"><path d="M6 34 C 30 26 74 26 96 32 C 90 46 60 54 34 50 C 20 48 10 42 6 34 Z" fill="#DCE1E7" stroke="#16181F" stroke-width="2.6" stroke-linejoin="round"/><rect x="72" y="24" width="34" height="13" rx="6" fill="#16181F" transform="rotate(4 89 30)"/><circle cx="82" cy="30.5" r="1.8" fill="#F6F1E6"/><circle cx="96" cy="31.5" r="1.8" fill="#F6F1E6"/></svg>`;
+    if (kind === 'thermo') return `<svg width="${w*.8}" height="${w*1.2}" viewBox="0 0 48 72"><rect x="19" y="6" width="10" height="42" rx="5" fill="#FFFDF4" stroke="#16181F" stroke-width="2.4"/><circle cx="24" cy="56" r="11" fill="#D65A31" stroke="#16181F" stroke-width="2.4"/><rect x="21.6" y="24" width="4.8" height="26" fill="#D65A31"/></svg>`;
+    return `<svg width="${w*1.5}" height="${w*1.2}" viewBox="0 0 96 72"><circle cx="42" cy="42" r="26" fill="#2A2E35" stroke="#16181F" stroke-width="2.6"/><circle cx="42" cy="42" r="18" fill="#3A3F48"/><rect x="64" y="37" width="30" height="10" rx="5" fill="#2A2E35" stroke="#16181F" stroke-width="2.4"/></svg>`;
+  }
+
+  /* ---------- populate brigade ---------- */
+  const RANKS = [
+    { l: 'C',  name: 'Commis',        req: 'EARNED WK 1', state: 'earned',  size: 66 },
+    { l: 'LC', name: 'Line Cook',     req: 'EXAM ~3 WKS', state: 'current', size: 78 },
+    { l: 'SC', name: 'Sous Chef',     req: 'RUNS TIMING', state: 'locked',  size: 88 },
+    { l: 'CD', name: 'Chef de Cuisine', req: 'WRITES MENU', state: 'locked', size: 98 },
+    { l: 'EC', name: 'Executive Chef', req: 'TEACHES IT',  state: 'locked',  size: 110 },
+  ];
+  document.getElementById('patchWall').innerHTML = RANKS.map((r, i) =>
+    `<div class="patchslot ${r.state === 'locked' ? 'locked' : ''} stamp-in" style="--i:${i}">
+       ${patchSVG(r.l, r.size, r.state)}<div class="p-name">${r.name}</div><div class="p-req">${r.req}</div></div>`).join('');
+  document.getElementById('currentPatch').innerHTML = patchSVG('C', 74, 'earned');
+
+  document.getElementById('toolShelf').innerHTML = [
+    { k: 'peeler', n: 'Y-Peeler', how: 'EARNED WK 2', locked: false },
+    { k: 'knife',  n: "Chef's Knife", how: 'SHIPS AT KNIFE EXAM', locked: true },
+    { k: 'thermo', n: 'Thermometer', how: 'AT LINE COOK', locked: true },
+    { k: 'pan',    n: 'Cast Iron', how: 'AT SOUS CHEF', locked: true },
+  ].map(t => `<div class="tool ${t.locked ? 'locked' : ''}">${toolSVG(t.k, 52)}
+      ${t.locked ? '<span class="locktag"><span class="tape hot small">EARN IT</span></span>' : ''}
+      <div class="t-name">${t.n}</div><div class="t-how">${t.how}</div></div>`).join('');
+
+  const REP = [
+    { a: 'rice',  n: 'Egg Fried Rice',   t: 'ghost',  note: 'FIRED — THIS SATURDAY' },
+    { a: 'ramen', n: 'Ramen Night',      t: 'gold',   note: 'TAUGHT TO LEO' },
+    { a: 'burger',n: 'Smash Burgers',    t: 'silver', note: 'SOLO RE-COOK' },
+    { a: 'pasta', n: 'Pesto Pasta',      t: 'bronze', note: 'FIRST COOK' },
+    { a: 'soup',  n: 'Tomato Soup',      t: 'bronze', note: 'FIRST COOK' },
+    { a: 'taco',  n: 'Crispy Tacos',     t: 'bronze', note: 'FIRST COOK' },
+  ];
+  document.getElementById('repGrid').innerHTML = REP.map((d, i) =>
+    `<div class="repcard ${d.t === 'ghost' ? 'ghost' : ''} stamp-in" style="--i:${i}" role="button" tabindex="0">
+       <div class="r-art">${DISH_ART[d.a]}</div>
+       <div class="r-meta"><div class="r-name">${d.n}</div>
+       <div class="r-tier ${d.t !== 'ghost' ? 'tier-' + d.t : ''}">${d.t === 'ghost' ? '· · ·' : d.t.toUpperCase()} · ${d.note}</div></div></div>`).join('');
+  document.querySelectorAll('.repcard').forEach(c => c.addEventListener('click', () =>
+    showToast(c.classList.contains('ghost') ? 'Fired for this Saturday — cook it once to stamp it bronze.'
+      : 'Silver and gold come from re-cooks and teaching. Sage offers a re-cook when the timing is right.')));
+  const riceSlot = document.getElementById('art-slot-rice');
+  if (riceSlot) riceSlot.outerHTML = DISH_ART.rice;
+
+  /* ---------- tabs ---------- */
+  const tabs = document.querySelectorAll('nav.tabs button');
+  const views = document.querySelectorAll('.view');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.setAttribute('aria-selected', x === t));
+    views.forEach(v => v.classList.toggle('active', v.id === 'view-' + t.dataset.view));
+    window.scrollTo({ top: 0 });
+  }));
+
+  /* ---------- register skins ---------- */
+  document.querySelectorAll('.registers button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.registers button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const reg = b.dataset.reg;
+    document.querySelectorAll('[data-r-' + reg + ']').forEach(el => { el.textContent = el.getAttribute('data-r-' + reg); });
+    showToast(reg === 'adventure' ? 'Adventure register on — quests, trials, boss fights. Same ranks, same standards.'
+                                  : 'Pro Kitchen register on — tickets, exams, the brigade. Same ranks, same standards.');
+  }));
+
+  /* ---------- toast ---------- */
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg) { toast.textContent = msg; toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 3000); }
+  document.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', () => showToast(el.dataset.toast)));
+
+  /* ---------- checklists & drills ---------- */
+  document.querySelectorAll('.listrow, .drill').forEach(row => {
+    const flip = () => { row.dataset.done = row.dataset.done === '1' ? '0' : '1'; };
+    row.addEventListener('click', () => { if (!row.dataset.toast) flip(); });
+    row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  });
+
+  /* ---------- mission pick ---------- */
+  document.querySelectorAll('.ticket.pick').forEach(tk => {
+    const pick = () => showToast(tk.dataset.price === '$0' ? 'Order in: ' + tk.dataset.dish + '. Zero-Shop — everything is already in the kitchen. Heard!' : 'Order in: ' + tk.dataset.dish + '. Shopping list sent to Dad — about ' + (tk.dataset.price || '$10') + ' at any market. Heard!');
+    tk.addEventListener('click', pick);
+    tk.addEventListener('keydown', e => { if (e.key === 'Enter') pick(); });
+  });
+
+  /* ---------- cook mode ---------- */
+  const STEPS = [
+    { k: 'Station check', tag: 'SETUP', h: 'Hands washed. Apron on. Hair back.', d: 'Clear the counter, board down, damp towel underneath so it can’t slide. A clean station is the first thing every chef is judged on.', sage: 'Grandma Yu started every single cook this way. So do we.' },
+    { k: 'Mise en place', tag: 'TIMING', h: 'Everything out before anything turns on.', d: '3 cups day-old rice · 3 eggs · 2 scallions · 1 cup peas &amp; carrots · soy sauce · sesame oil · neutral oil · salt. Line them up left to right, in cooking order.', sage: 'Mise en place — "everything in its place." Future-you says thanks.' },
+    { k: 'Knife work', tag: 'KNIFE', h: 'Scallions into thin coins. Whites one pile, greens another.', d: 'Pencil-width coins. Fingertips curled under — knuckles guide the blade, the blade never meets skin.', tip: { t: 'TECHNIQUE · CLAW GRIP', d: 'Your Tuesday drill, live. Slow is smooth; smooth is fast.' } },
+    { k: 'Prep', tag: 'SETUP', h: 'Crack the eggs. Beat with a pinch of salt.', d: 'Crack on the flat counter, not the bowl’s edge — fewer shells. Beat until no white streaks remain.' },
+    { k: 'Prep', tag: 'TEXTURE', h: 'Break the cold rice apart with wet hands.', d: 'Every grain on its own. This is why fried rice wants yesterday’s rice — dry grains fry and crackle, fresh ones steam and clump.', sage: 'This is the step most home cooks skip. You’re not most home cooks.' },
+    { k: 'Heat', tag: 'HEAT', h: 'Adult check: wok on medium-high, one tablespoon oil.', d: 'This is the 5-minute step Dad signed up for. Pan heats empty for a full minute; oil goes in and shimmers.', safety: { t: 'HOT PAN — ADULT NEARBY', d: 'Handle turned in. Towel dry. Water and hot oil are enemies. Verbatim rule, no improvising.' } },
+    { k: 'Heat', tag: 'HEAT', h: 'Eggs in. Scramble soft. Out early.', d: 'They puff at the edges immediately. Push them gently for ~30 seconds and pull them while still glossy — they finish cooking later, in the rice.' },
+    { k: 'Heat', tag: 'HEAT', h: 'More oil. Scallion whites, peas, carrots — one minute.', d: 'The whites should hiss the moment they land. If they don’t, the pan cooled — give it 30 seconds.' },
+    { k: 'The crackle', tag: 'HEAT', h: 'Rice in. Press flat. Wait. Listen.', d: 'Spread the rice, press it into the hot steel, and hold still for 30 seconds. That crackle is grains toasting. Then toss, press again, repeat for three minutes.', timer: 180, tip: { t: 'GRANDMA YU’S RULE', d: 'You season with your ears. No crackle means the pan is crowded or cold.' } },
+    { k: 'Season', tag: 'TASTE', h: 'Soy sauce around the edge of the pan — never on the rice.', d: 'Two tablespoons onto hot steel, where it sizzles and toasts before it ever touches a grain. That toasted soy is the whole flavor.' },
+    { k: 'Bring it home', tag: 'TIMING', h: 'Eggs back in. Sesame oil. Scallion greens. Big toss.', d: 'Break the eggs into bite-size pieces as you fold. One teaspoon of sesame oil at the very end — it’s perfume, not fuel; heat kills it.' },
+    { k: 'Taste', tag: 'TASTE', h: 'Take a bite. What’s missing?', d: 'Flat → pinch of salt. Heavy → tiny splash of rice vinegar. Taste, adjust, taste again — this one habit is the difference between cooking and following instructions.', sage: 'Nobody can teach your tongue but you. Trust it.' },
+    { k: 'The pass', tag: 'PLATE', h: 'Pack a bowl. Flip it. Lift. Serve.', d: 'A steaming dome, scallion greens on top, rim wiped clean. Call them to the table — service, chef.' },
+  ];
+
+  const cm = document.getElementById('cookmode');
+  const stage = document.getElementById('cmStage');
+  const segs = document.getElementById('cmSegs');
+  const btnNext = document.getElementById('cmNext');
+  const btnBack = document.getElementById('cmBack');
+  let idx = 0, timerId = null, timeLeft = 0;
+  const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const stopTimer = () => { clearInterval(timerId); timerId = null; };
+
+  function renderSegs() { segs.innerHTML = STEPS.map((_, i) => `<i class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></i>`).join(''); }
+
+  function renderStep() {
+    stopTimer(); renderSegs();
+    const s = STEPS[idx];
+    let h = `<div class="stepcard stamp-in">
+      <div class="s-kick"><span class="kicker">STEP ${String(idx + 1).padStart(2, '0')} / ${STEPS.length}</span><span class="tape small ${s.tag === 'HEAT' ? 'hot' : s.tag === 'KNIFE' ? '' : 'sage'}" style="transform: rotate(${(idx % 3 - 1) * 1.3}deg)">${s.tag}</span></div>
+      <h2>${s.h}</h2><p class="s-body">${s.d}</p>`;
+    if (s.tip) h += `<div class="callout-tape fiber"><span class="tape small">${s.tip.t}</span><p>${s.tip.d}</p></div>`;
+    if (s.safety) h += `<div class="callout-tape fiber"><span class="tape hot small">${s.safety.t}</span><p>${s.safety.d}</p></div>`;
+    if (s.sage) h += `<div class="sage-line"><svg class="leaf" viewBox="0 0 24 24" style="color:var(--sage)"><use href="#leaf"/></svg><span><em>Sage</em> — ${s.sage}</span></div>`;
+    if (s.timer) h += `<div class="timerbox steel" id="tbox"><span class="tt" id="ttime">${fmt(s.timer)}</span><button class="press" id="tstart">Start timer</button></div>`;
+    h += `</div>`;
+    stage.innerHTML = h;
+    btnBack.style.visibility = idx === 0 ? 'hidden' : 'visible';
+    btnNext.textContent = idx === STEPS.length - 1 ? 'Send it →' : 'Heard! →';
+    const tstart = document.getElementById('tstart');
+    if (tstart) tstart.addEventListener('click', () => {
+      const box = document.getElementById('tbox'), tt = document.getElementById('ttime');
+      if (timerId) { stopTimer(); box.classList.remove('hot'); tstart.textContent = 'Start timer'; return; }
+      timeLeft = STEPS[idx].timer; box.classList.add('hot'); tstart.textContent = 'Pause';
+      timerId = setInterval(() => { timeLeft--; tt.textContent = fmt(Math.max(timeLeft, 0));
+        if (timeLeft <= 0) { stopTimer(); box.classList.remove('hot'); tt.textContent = 'DONE'; tstart.textContent = 'Start timer'; showToast('Time. Big toss, then press it flat again.'); } }, 1000);
+    });
+  }
+
+  function renderPass() {
+    stopTimer(); idx = STEPS.length; renderSegs();
+    segs.querySelectorAll('i').forEach(i => i.classList.add('done'));
+    stage.innerHTML = `<div class="pass-final stamp-in">
+      <span class="kicker">SERVICE COMPLETE · WEEK 14</span>
+      <h2>Dinner is served, chef.</h2>
+      <p class="p-sub">The family eats first. Then the verdicts — favorite thing, and one note for next time. Verdicts score the cooking, never the eating.</p>
+      <div class="platewrap">${DISH_ART.rice}</div>
+      <div class="verdicts">
+        <div class="verdict stamp-in" style="--i:1"><div class="v-who">DAD</div><div class="v-fav">"The crackle. It tastes like a restaurant's."</div><div class="v-next"><b>Next time:</b> nothing. Don't change it.</div></div>
+        <div class="verdict stamp-in" style="--i:2"><div class="v-who">MOM</div><div class="v-fav">"It tastes like Grandma's. I mean it."</div><div class="v-next"><b>Next time:</b> teach me the pan-edge soy trick.</div></div>
+        <div class="verdict stamp-in" style="--i:3"><div class="v-who">LEO (7)</div><div class="v-fav">"More egg pieces please"</div><div class="v-next"><b>Next time:</b> four eggs. Heard.</div></div>
+      </div>
+      <div class="heatearn fiber stamp-in" style="--i:4">
+        <div class="bigstamp stamp-in" style="--i:6; --r:-8deg"><svg width="84" height="84" viewBox="0 0 100 100"><g filter="url(#inkbleed)" fill="none" stroke="#C7302B"><circle cx="50" cy="50" r="46" stroke-width="3.5"/><circle cx="50" cy="50" r="33" stroke-width="1.5"/><text x="50" y="56" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="14" fill="#C7302B" stroke="none">SERVED</text></g></svg></div>
+        <div class="h-row"><span>Service #14 · Grandma Yu's Egg Fried Rice</span><span class="h-amt">+180 HEAT</span></div>
+        <div class="h-row"><span>Repertoire: Egg Fried Rice → BRONZE (first cook)</span><span class="h-amt">+40</span></div>
+        <div class="h-row"><span>Technique lit: the wok crackle</span><span class="h-amt">+20</span></div>
+        <div class="h-row"><span>Line Cook exam</span><span class="h-amt">1 service away</span></div>
+      </div>
+      <button class="press quiet" style="margin-top:20px;" data-toast="Result Card saved. Dad can send it to the family chat — Grandma sees it in Florida tonight.">Make the Result Card</button>
+    </div>`;
+    btnBack.style.visibility = 'visible';
+    btnNext.textContent = 'Close service';
+    stage.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', () => showToast(el.dataset.toast)));
+  }
+
+  const openCook = () => { cm.classList.add('open'); idx = 0; renderStep(); document.documentElement.style.overflow = 'hidden'; };
+  const closeCook = () => { stopTimer(); cm.classList.remove('open'); document.documentElement.style.overflow = ''; };
+  document.getElementById('startCook').addEventListener('click', openCook);
+  document.getElementById('cmExit').addEventListener('click', closeCook);
+  const voiceBtn = document.getElementById('cmVoice');
+  voiceBtn.addEventListener('click', () => {
+    const on = voiceBtn.getAttribute('aria-pressed') !== 'true';
+    voiceBtn.setAttribute('aria-pressed', String(on));
+    showToast(on ? 'Sage reads every step aloud — hands stay in the dough, eyes stay on the pan.' : 'Read-aloud off.');
+  });
+  btnNext.addEventListener('click', () => {
+    if (idx >= STEPS.length) { closeCook(); showToast('Week 14 in the book. 1,480 Heat — the Line Cook exam is one service away.'); return; }
+    idx === STEPS.length - 1 ? renderPass() : (idx++, renderStep());
+  });
+  btnBack.addEventListener('click', () => { if (idx > 0) { idx = Math.min(idx - 1, STEPS.length - 1); renderStep(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cm.classList.contains('open')) closeCook(); });
+</script>

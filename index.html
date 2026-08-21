@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chef Mode — The Working Session</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Permanent+Marker&family=Instrument+Sans:ital,wght@0,400..700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --cream: #F3EDDF; --cream-2: #ECE4D1;
+    --ink: #16181F; --ink-soft: #565B68; --ink-faint: #8A8F9B;
+    --line: #DBD2BD;
+    --sage: #3E7A54; --sage-deep: #2C5E3E;
+    --tape: #1E45E0; --stamp: #C7302B; --yolk: #F5A800;
+    --paper: #FFFEF8; --paper-2: #F5EEDC; --paper-ink: #16181F; --paper-soft: #5A5F49; --paper-line: #CDC3A9;
+    --sh-paper: 0 2px 0 rgba(22,24,31,.12), 0 14px 28px rgba(22,24,31,.12);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: linear-gradient(180deg, var(--cream), var(--cream-2)); min-height: 100vh; color: var(--ink);
+    font-family: "Instrument Sans", sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  body::after { content:""; position: fixed; inset: 0; pointer-events: none; z-index: 999; opacity: .05; mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 60px 24px 80px; }
+  .wordmark { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(40px, 7vw, 72px);
+    letter-spacing: -.02em; line-height: .95; font-variation-settings: "opsz" 96; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .wordmark svg { width: .85em; height: .85em; flex: none; }
+  .tag { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(18px, 2.4vw, 26px); margin-top: 14px; position: relative; display: inline-block; }
+  .tag svg { position: absolute; left: -3%; bottom: -9px; width: 106%; height: 14px; overflow: visible; }
+  .sub { color: var(--ink-soft); max-width: 60ch; margin-top: 22px; font-size: 16.5px; }
+  .sub b { color: var(--ink); }
+  .tapes { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
+  .tape { display: inline-block; font-family: "Permanent Marker", cursive; color: #fff; font-size: 13px; padding: 6px 17px;
+    background-color: var(--tape); letter-spacing: .05em; white-space: nowrap;
+    clip-path: polygon(2% 8%, 4% 0%, 97% 3%, 100% 14%, 98% 55%, 100% 90%, 96% 100%, 3% 97%, 0% 88%, 2% 45%);
+    box-shadow: 0 1px 0 rgba(0,0,0,.18);
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, transparent 2px 5px);
+    transform: rotate(-1.4deg); }
+  .tape.t2 { transform: rotate(1.1deg); background-color: var(--sage-deep); }
+
+  .tickets { display: grid; gap: 28px; margin-top: 56px; }
+  @media (min-width: 820px) { .tickets { grid-template-columns: repeat(3, 1fr); align-items: start; } }
+  a.ticket { display: block; text-decoration: none; background: linear-gradient(180deg, var(--paper), var(--paper-2)); color: var(--paper-ink);
+    position: relative; padding: 40px 26px 22px; font-family: "IBM Plex Mono", monospace; box-shadow: var(--sh-paper); border-radius: 2px;
+    transition: transform .14s ease, box-shadow .14s ease; }
+  a.ticket:nth-child(1) { transform: rotate(-1deg); }
+  a.ticket:nth-child(2) { transform: rotate(.8deg); }
+  a.ticket:nth-child(3) { transform: rotate(-.6deg); }
+  a.ticket:hover { transform: translateY(-6px) rotate(0deg); box-shadow: 0 2px 0 rgba(22,24,31,.12), 0 26px 48px rgba(22,24,31,.18); }
+  a.ticket:focus-visible { outline: 3px solid var(--tape); outline-offset: 3px; }
+  a.ticket::before { content:""; position: absolute; top: 13px; left: 50%; width: 15px; height: 15px; transform: translateX(-50%);
+    border-radius: 50%; background: radial-gradient(circle at 42% 36%, var(--cream) 0 44%, #cfc6ae 48% 100%);
+    box-shadow: inset 0 1px 2.5px rgba(0,0,0,.4); }
+  a.ticket::after { content:""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px;
+    background: linear-gradient(-45deg, transparent 5.66px, var(--paper-2) 0) 0 0 / 16px 8px,
+                linear-gradient(45deg, transparent 5.66px, var(--paper-2) 0) 8px 0 / 16px 8px; background-repeat: repeat-x; }
+  .t-top { font-size: 10.5px; letter-spacing: .2em; text-align: center; color: var(--paper-soft); }
+  .t-name { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 27px; line-height: 1.05; margin: 15px 0 8px; transform: scaleY(1.05); }
+  .t-desc { font-size: 13px; line-height: 1.5; color: var(--paper-soft); font-family: "Instrument Sans", sans-serif; }
+  .t-rule { border: none; border-top: 1.5px dashed var(--paper-line); margin: 13px 0; }
+  .t-cta { font-size: 12px; font-weight: 600; letter-spacing: .1em; color: var(--sage-deep); }
+  .barcode { height: 22px; margin-top: 14px; opacity: .85;
+    background: repeating-linear-gradient(90deg, var(--paper-ink) 0 2px, transparent 2px 5px, var(--paper-ink) 5px 6px, transparent 6px 10px, var(--paper-ink) 10px 13px, transparent 13px 15px); }
+
+  .docs { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 26px; }
+  .docs h2 { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-faint); }
+  .doclist { display: grid; gap: 8px; margin-top: 14px; }
+  @media (min-width: 720px) { .doclist { grid-template-columns: 1fr 1fr; } }
+  .doclist a { color: var(--ink-soft); text-decoration: none; font-size: 14.5px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .doclist a b { color: var(--ink); }
+  .doclist a:hover b { color: var(--sage-deep); }
+  footer { margin-top: 54px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-faint); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="wordmark">
+    <svg viewBox="0 0 25 24" aria-hidden="true"><path d="M6 12 C 2 12 1 7 5 6 C 5 2 11 1 12.5 4 C 14 1 20 2 20 6 C 24 7 23 12 19 12 L 19 16 Q 12.5 17.5 6 16 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 19.5 Q 12.5 21 19 19.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    CHEF MODE
+  </h1>
+  <p class="tag">Earn the kitchen.<svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12 C40 4, 80 16, 120 9 S 185 6, 198 11" fill="none" stroke="#C7302B" stroke-width="4" stroke-linecap="round"/></svg></p>
+  <p class="sub"><b>Dara Yu's cooking school, in your kitchen.</b> Kids 8–13 earn real ranks through failable, human-graded exams — pass the knife exam and a real chef's knife ships to the door. One standard, every kitchen: the skills and exams never change; the dishes are each family's own.</p>
+  <div class="tapes">
+    <span class="tape">DARA YU — YOUNGEST US MASTERCHEF CHAMPION</span>
+    <span class="tape t2">GAVIN POLA — APPLIED AI, MILL</span>
+  </div>
+
+  <div class="tickets">
+    <a class="ticket" href="site/">
+      <div class="t-top">*** TICKET 01 ***</div>
+      <div class="t-name">The Site</div>
+      <p class="t-desc">chefmode.com as a parent would find it — the promise, the weekly rhythm, the Brigade, the Earned Blade, pricing.</p>
+      <hr class="t-rule">
+      <div class="t-cta">OPEN → ~3 MIN READ</div>
+      <div class="barcode"></div>
+    </a>
+    <a class="ticket" href="app/">
+      <div class="t-top">*** TICKET 02 ***</div>
+      <div class="t-name">The Product</div>
+      <p class="t-desc">Interactive mockup. Tap "Fire the order" and cook Grandma Yu's egg fried rice end to end. Then the Brigade tab — patches, exams, earned tools.</p>
+      <hr class="t-rule">
+      <div class="t-cta">OPEN → PLAY WITH IT</div>
+      <div class="barcode"></div>
+    </a>
+    <a class="ticket" href="deck/">
+      <div class="t-top">*** TICKET 03 ***</div>
+      <div class="t-name">The Deck</div>
+      <p class="t-desc">14 slides for investors — the teacher gap, the graveyard, the credential, the model, the ask. Arrow keys to navigate.</p>
+      <hr class="t-rule">
+      <div class="t-cta">OPEN → 4 MIN COLD READ</div>
+      <div class="barcode"></div>
+    </a>
+  </div>
+
+  <div class="docs">
+    <h2>The paper trail</h2>
+    <div class="doclist">
+      <a href="https://github.com/gavinpola/pixel-agents/blob/claude/cooking-platform-research-jw07q2/research/RESEARCH.md"><b>The research</b> — first principles, every source, kill criteria</a>
+      <a href="https://github.com/gavinpola/pixel-agents/blob/claude/cooking-platform-research-jw07q2/research/SEASON-ONE.md"><b>Season One</b> — 12 weeks, four kitchens, one standard</a>
+      <a href="https://github.com/gavinpola/pixel-agents/blob/claude/cooking-platform-research-jw07q2/research/DECISIONS.md"><b>The decision log</b> — everything we killed, and why</a>
+      <a href="https://github.com/gavinpola/pixel-agents/blob/claude/cooking-platform-research-jw07q2/research/RESEARCH.md#13-risks-and-kill-criteria-pre-registered"><b>The honest part</b> — pre-registered ways we'd stop</a>
+    </div>
+  </div>
+
+  <footer>
+    <span>CHEF MODE · CONCEPT — ALL DATA ILLUSTRATIVE</span>
+    <span>AUGUST 2026</span>
+  </footer>
+</div>
+</body>
+</html>
