@@ -1,0 +1,41 @@
+name: Deploy Chef Mode to GitHub Pages
+
+on:
+  push:
+    branches: [main, claude/cooking-platform-research-jw07q2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage static pages
+        run: |
+          mkdir -p _pages/site _pages/app _pages/deck
+          cp index.html _pages/index.html
+          for p in site app deck; do
+            printf '<!doctype html>\n<html lang="en">\n' > "_pages/$p/index.html"
+            cat "$p/index.html" >> "_pages/$p/index.html"
+            printf '\n</html>\n' >> "_pages/$p/index.html"
+          done
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _pages
+      - id: deployment
+        uses: actions/deploy-pages@v4
